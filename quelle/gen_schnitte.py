@@ -122,7 +122,7 @@ def pdf(pid, pat):
       "2. Miss das Kontrollquadrat nach. Es muss genau 5 × 5 cm groß sein.",
       "3. Schneide die Seiten am gestrichelten Rand ab und klebe sie 1 cm überlappend zusammen.",
       "4. Durchgezogene Linie = Schnittlinie. Gestrichelte Linie = Nählinie (1 cm Nahtzugabe ist schon drin).",
-      "",f"Seiten zusammenkleben: {rows} Reihe(n) × {cols} Spalte(n)","","Entwurf, noch nicht probegenäht."]
+      "",f"Seiten zusammenkleben: {rows} Reihe(n) × {cols} Spalte(n)"]
     for n,l in enumerate(lines): c.drawString(20*mm,(240-n*7)*mm,l)
     for r in range(rows):
         for k in range(cols):
@@ -166,7 +166,7 @@ def pdf(pid, pat):
             c.setStrokeColorRGB(0.6,0.6,0.6); c.setDash(2,2); c.setLineWidth(0.4)
             c.rect(10*mm,10*mm,pw*mm,ph*mm); c.setDash()
             c.setFillColorRGB(0.3,0.3,0.3); c.setFont("Helvetica",8)
-            c.drawString(12*mm,5*mm,f"Nahtklar · {pat['title']} · Seite {r*cols+k+2} von {rows*cols+1} (Reihe {r+1}, Spalte {k+1}) · Ränder 1 cm überlappend kleben · Entwurf")
+            c.drawString(12*mm,5*mm,f"Nahtklar · {pat['title']} · Seite {r*cols+k+2} von {rows*cols+1} (Reihe {r+1}, Spalte {k+1}) · Ränder 1 cm überlappend kleben")
             c.showPage()
     c.save()
     return rows*cols+1

@@ -585,7 +585,7 @@ function vStart(){
   <h2>${esc(t.firstVideos)}</h2><div class="vrow" style="margin-bottom:24px">${["vga","ve","vnp","vst","vs","v1"].map(vidCard).join("")}</div>
   <h2>${esc(t.pathTitle)}</h2>
   <div class="path">${t.stufen.map(s=>`<div class="st${s.n}"><b>${s.n}</b><strong>${esc(s.name)}</strong><div class="meta">${esc(s.txt)}</div></div>`).join("")}</div>
-  <p class="sample">${esc(t.sample)}</p>`;
+`;
 }
 function vSchnitte(){
  const k=state.kat, f=x=>k==="alle"||x.kat===k;
@@ -629,8 +629,7 @@ function vNach(){
    <path d="M440 40v200M432 40h16M432 240h16" stroke="var(--ink)" stroke-width="1.5"/><text x="470" y="140" text-anchor="middle" font-weight="700" font-size="15" fill="var(--ink)" transform="rotate(-90 470 140)">${esc(t.height)} ${esc(fmt(h))}</text>
   </svg>
   <p class="meta">${esc(t.incl)}</p>
-  <div class="row"><span><strong>${esc(t.band)}:</strong> ${esc(fmt(band))} × 6 cm</span><span><strong>${esc(t.neck)}:</strong> 2 × 50 cm × 5 cm</span><span><strong>${esc(t.fabric)}:</strong> ${esc(fmt(fab))} (140 cm breit)</span></div></div>
-  <div class="note">${esc(t.nachDraft)}</div>`;
+  <div class="row"><span><strong>${esc(t.band)}:</strong> ${esc(fmt(band))} × 6 cm</span><span><strong>${esc(t.neck)}:</strong> 2 × 50 cm × 5 cm</span><span><strong>${esc(t.fabric)}:</strong> ${esc(fmt(fab))} (140 cm breit)</span></div></div>`;
  }
  return `<h2>${esc(t.nachTitle)}</h2><p>${esc(t.nachIntro)}</p>${body}<p class="meta" style="margin-top:16px">${esc(t.later)}</p>`;
 }
@@ -656,8 +655,7 @@ function vAnleitung(){
    <input type="checkbox" id="st-${s.id}-${i}" data-step="${i}" ${done[i]?"checked":""} aria-label="Schritt ${i+1}">
    <p style="margin:0"><strong>${i+1}.</strong> ${esc(ol&&st.o?st.o:st.p)}</p>
    ${st.v?`<span class="vb">${vidBtns(st.v)}</span>`:"<span></span>"}</li>`).join("")}</ol>
-  <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" id="resetSteps">${esc(t.reset)}</button></div>
-  <div class="note">${esc(t.draft)}</div>`;
+  <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" id="resetSteps">${esc(t.reset)}</button></div>`;
 }
 function vAus(){
  const k=["✕","○","✓"];
