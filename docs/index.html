@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nahtklar App</title>
+<meta name="claude:search" content="Klickbarer Prototyp einer Näh-App für Einsteiger mit Reitern für Start, Ausstattung, fertige Schnitte, eigene Maße, Schnitt nach Maß, Nähwissen und Schritt-für-Schritt-Anleitungen. Mintgrün und Creme, freundliche runde Schrift, Lernstufen mit Schildern und Video-Platzhaltern. Ähnlich einer Lern-App oder einem digitalen Nähkurs.">
+<meta name="theme-color" content="#cdeee0">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:"Nunito Sans";font-weight:400;font-display:swap;src:url(fonts/nunito-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:"Nunito Sans";font-weight:600;font-display:swap;src:url(fonts/nunito-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:"Nunito Sans";font-weight:700;font-display:swap;src:url(fonts/nunito-sans-latin-700-normal.woff2) format('woff2')}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nahtklar">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf8,#10201c);--ink:light-dark(#16302b,#e9f5ef);--soft:light-dark(#4d6660,#a9c3bb);
+--mint:light-dark(#cdeee0,#1d3d35);--mint2:light-dark(#8fd3b8,#2f6b5a);--deep:light-dark(#1f6b57,#8fd3b8);
+--card:light-dark(#ffffff,#172c27);--line:light-dark(#e6e0d2,#2a443d);--wood:light-dark(#f1e2c6,#3a3022);
+--rose:light-dark(#d9466c,#ff8fab);--s1:light-dark(#d8f1e6,#21453b);--s2:light-dark(#fde2e8,#4a2530);--s3:light-dark(#fff0c9,#463b1d);--s4:light-dark(#e4e2fb,#2d2b4d);--s5:light-dark(#dcefff,#1f3550)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px);font-weight:900}h2{font-size:clamp(24px,3.4vw,32px);font-weight:900}h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em;max-width:65ch}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+header{background:var(--mint);display:flex;align-items:center;gap:12px;padding:10px max(16px,4vw);position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font:900 24px Nunito,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo span{display:flex;flex-direction:column;line-height:1.05}.tag{font:700 13px "Nunito Sans",sans-serif;color:var(--soft)}
+.chip{border:0;border-radius:99px;padding:8px 14px;background:var(--card);font-weight:700;font-size:14px;min-height:40px}
+nav{display:flex;gap:4px;background:var(--mint);padding:0 max(16px,4vw) 10px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;padding:10px 14px;border-radius:12px;min-height:44px;display:flex;align-items:center;gap:6px}
+nav a[aria-current=page]{background:var(--bg)}
+nav svg{width:20px;height:20px}
+main{max-width:1100px;margin:0 auto;padding:24px max(16px,4vw) 110px}
+section[hidden]{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:28px}
+.hero svg{width:100%;height:auto;max-height:340px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:800;background:var(--deep);color:var(--bg);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--deep);box-shadow:inset 0 0 0 2px var(--deep)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.stufe{display:inline-block;border-radius:99px;padding:3px 12px;font-weight:800;font-size:14px;margin-bottom:8px}
+.st1{background:var(--s1)}.st2{background:var(--s2)}.st3{background:var(--s3)}.st4{background:var(--s4)}.st5{background:var(--s5)}
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 28px}
+.path div{border-radius:16px;padding:14px}
+.path b{display:block;font:900 26px Nunito,sans-serif}
+.need{list-style:none;padding:0;margin:8px 0 14px}
+.need li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
+.info{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--deep);background:transparent;color:var(--deep);font:900 15px Nunito,sans-serif;display:inline-flex;align-items:center;justify-content:center}
+.meta{color:var(--soft);font-size:14px}
+.thumb{background:var(--wood);border-radius:14px;margin-bottom:12px;display:flex;justify-content:center;padding:10px}
+.thumb svg{height:110px;width:auto;max-width:100%}
+label{font-weight:700;display:flex;align-items:center;gap:8px}
+.field{display:grid;gap:6px}
+.field input{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--card);min-height:48px}
+.unit{position:relative}.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--soft)}
+.note{background:var(--s3);border-radius:14px;padding:12px 16px;margin:12px 0;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:700}
+.seg button[aria-pressed=true]{border-color:var(--deep);background:var(--mint)}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.steps li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+ol.steps input{width:24px;height:24px;margin-top:2px;accent-color:var(--deep)}
+ol.steps li.done p{text-decoration:line-through;color:var(--soft)}
+.vid{display:flex;gap:12px;align-items:center}
+.vid .play{flex:none;width:54px;height:54px;border-radius:14px;background:var(--mint2);display:flex;align-items:center;justify-content:center;border:0}
+.dims svg{width:100%;max-width:520px;height:auto}
+.overlay{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.overlay[hidden]{display:none}
+.dialog{background:var(--bg);border-radius:24px;padding:24px;max-width:440px;width:100%}
+.dialog .btn{width:100%;margin-top:8px}
+.screen{aspect-ratio:9/16;max-height:50vh;margin:0 auto 14px;background:var(--wood);border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700}
+ .scroll{overflow-x:auto}
+table.cmp{width:100%;border-collapse:collapse;margin:12px 0 6px}
+.cmp th,.cmp td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center}
+.cmp td:first-child{text-align:left;font-weight:600}
+.cmp .c2{color:var(--deep);font-weight:900}.cmp .c1{color:var(--soft);font-weight:900}.cmp .c0{color:var(--rose);font-weight:900}
+ul.tools{list-style:none;padding:0;margin:0}ul.tools li{padding:9px 0;border-top:1px dashed var(--line)}
+.soon{opacity:.75;border-style:dashed}
+.legal p{max-width:70ch}.legal h3{margin-top:18px}
+.foot{display:flex;gap:18px;justify-content:center;padding:18px 16px 120px;font-size:14px}.foot a{color:var(--soft)}
+@media(min-width:761px){.foot{padding-bottom:28px}}
+.sample{font-size:13px;color:var(--soft)}
+@media(max-width:760px){
+ .hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:220px}
+ .path{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+ nav{position:fixed;bottom:0;left:0;right:0;z-index:6;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-between;gap:0;box-shadow:0 -1px 0 var(--line)}
+ nav a{flex:1 1 0;flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;text-align:center;line-height:1.1}
+}
+@media(prefers-reduced-motion:no-preference){.btn,.chip,nav a{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+ <a class="logo" href="#start" aria-label="Nahtklar Start">
+  <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#1f6b57"/><circle cx="32" cy="32" r="24" fill="none" stroke="#2f8a71" stroke-width="2"/>
+<path d="M22 42 L22 22 L42 42 L42 22" fill="none" stroke="#ff8fab" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#cdeee0"><circle cx="22" cy="22" r="3.6"/><circle cx="42" cy="22" r="3.6"/><circle cx="22" cy="42" r="3.6"/><circle cx="42" cy="42" r="3.6"/></g>
+<g fill="#1f6b57"><circle cx="22" cy="22" r="1.5"/><circle cx="42" cy="22" r="1.5"/><circle cx="22" cy="42" r="1.5"/><circle cx="42" cy="42" r="1.5"/></g></svg>
+  <span>Nahtklar<small class="tag" id="tagline">Die App, die dir Nähen beibringt</small></span>
+ </a>
+ <button class="chip" id="olChip" type="button">Ohne Overlock</button>
+</header>
+<nav id="nav" aria-label="Reiter"></nav>
+
+<main>
+ <section id="v-start"></section>
+ <section id="v-ausstattung" hidden></section>
+ <section id="v-schnitte" hidden></section>
+ <section id="v-masse" hidden></section>
+ <section id="v-nachmass" hidden></section>
+ <section id="v-wissen" hidden></section>
+ <section id="v-anleitung" hidden></section>
+ <section id="v-impressum" class="legal" hidden>
+  <h2>Impressum</h2>
+  <p><strong>Angaben gemäß § 5 DDG</strong><br>Josephine Ebert-Iffert<br>Am Grün 35a<br>35037 Marburg</p>
+  <p><strong>Kontakt</strong><br>E-Mail: <span id="legalMail">wird ergänzt</span></p>
+  <p><strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</strong><br>Josephine Ebert-Iffert, Anschrift wie oben</p>
+  <p><strong>Hinweis zu KI-Inhalten</strong><br>Die Erklärvideos und ihre Stimmen werden mit KI erstellt.</p>
+  <p><strong>Haftung für Anleitungen</strong><br>Alle Schnitte und Anleitungen sind mit Sorgfalt erstellt. Prüfe trotzdem Maße und Material, bevor du zuschneidest. Bei Kinderprodukten und Kuscheltieren achte bitte besonders auf fest angenähte Teile.</p>
+  <p><a class="btn ghost" href="#start">Zurück zur App</a></p>
+ </section>
+ <section id="v-datenschutz" class="legal" hidden>
+  <h2>Datenschutzhinweis</h2>
+  <p><strong>Verantwortlich</strong><br>Josephine Ebert-Iffert, Am Grün 35a, 35037 Marburg, E-Mail siehe Impressum.</p>
+  <h3>Kurz gesagt</h3>
+  <p>Nahtklar braucht kein Konto, setzt keine Cookies und nutzt keine Analyse- oder Werbedienste.</p>
+  <h3>Was auf deinem Gerät gespeichert wird</h3>
+  <p>Deine Maße, deine Overlock-Antwort und deine Häkchen in den Anleitungen speichert die App nur im Speicher deines Browsers (Local Storage) auf deinem eigenen Gerät. Diese Daten werden nicht an uns oder andere übertragen. Du kannst sie jederzeit löschen, indem du die Website-Daten in deinem Browser löschst.</p>
+  <h3>Hosting</h3>
+  <p>Die App wird über GitHub Pages bereitgestellt (GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse, Datum und Uhrzeit und den verwendeten Browser, um die Seite auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO). GitHub ist nach dem EU-US Data Privacy Framework zertifiziert.</p>
+  <h3>Schriften und Videos</h3>
+  <p>Die Schriften werden direkt mit der App ausgeliefert, es werden keine Daten an Google übertragen. Wenn Videos eingebettet werden, erscheinen sie erst nach deinem Klick, und erst dann wird eine Verbindung zum Video-Anbieter aufgebaut.</p>
+  <h3>Links zu Instagram</h3>
+  <p>Wenn du einem Link zu Instagram folgst, gelten dort die Datenschutzbestimmungen von Meta.</p>
+  <h3>Deine Rechte</h3>
+  <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.</p>
+  <p class="meta">Stand: 30.12.2026</p>
+  <p><a class="btn ghost" href="#start">Zurück zur App</a></p>
+ </section>
+</main>
+<footer class="foot"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></footer>
+
+<div class="overlay" id="olDlg" hidden role="dialog" aria-modal="true" aria-labelledby="olTitle">
+ <div class="dialog">
+  <h2 id="olTitle">Hast du eine Overlock?</h2>
+  <p id="olText">Damit zeigen wir dir die passenden Anleitungen. Du kannst das später oben jederzeit ändern.</p>
+  <button class="btn" data-ol="no" type="button">Nein, nur eine Nähmaschine</button>
+  <button class="btn ghost" data-ol="yes" type="button">Ja, ich habe eine Overlock</button>
+  <button class="btn ghost" data-ol="unsure" type="button">Weiß ich nicht</button>
+ </div>
+</div>
+
+<div class="overlay" id="vidDlg" hidden role="dialog" aria-modal="true" aria-labelledby="vidTitle">
+ <div class="dialog">
+  <div class="screen" id="vidScreen">Video folgt</div>
+  <h3 id="vidTitle">Video</h3>
+  <p class="meta" id="vidMeta"></p>
+  <button class="btn" id="vidClose" type="button">Schließen</button>
+ </div>
+</div>
+
+<script>
+{
+/* ===== Alle Texte an einem Ort: für eine neue Sprache diesen Block kopieren (z. B. TEXT.en) ===== */
+const TEXT = {de:{
+ tabs:{start:"Start",ausstattung:"Ausstattung",schnitte:"Fertige Schnitte",masse:"Meine Maße",nachmass:"Schnitt nach Maß",wissen:"Nähwissen",anleitung:"Anleitung"},
+ tabsShort:{start:"Start",ausstattung:"Zubehör",schnitte:"Schnitte",masse:"Maße",nachmass:"Nach Maß",wissen:"Wissen",anleitung:"Anleitung"},
+ ol:{no:"Ohne Overlock",yes:"Mit Overlock",unsure:"Overlock: unklar"},
+ olHint:{yes:"Die Overlock-Varianten sind noch im Aufbau. Wo es schon eine gibt, siehst du sie. Sonst zeigen wir dir den Weg mit der normalen Nähmaschine.",unsure:"Kein Problem: Wir zeigen dir alles mit der normalen Nähmaschine. Das Video „Overlock oder Nähmaschine“ erklärt dir den Unterschied."},
+ hello:"Die App, die dir Nähen beibringt",
+ tagline:"Die App, die dir Nähen beibringt",
+ intro:"Du fängst bei null an? Perfekt. Nahtklar führt dich in vier Stufen vom ersten geraden Stich bis zu eigenen Taschen, Wohnsachen und Kleidung nach deinen Maßen. Zu jedem Schritt gibt es ein kurzes Video.",
+ firstStep:"Dein erster Schnitt: Kissenhülle",
+ toKnow:"Erst die Grundlagen ansehen",
+ pathTitle:"Dein Lernweg",
+ stufen:[
+  {n:1,name:"Erste Nähte",txt:"Gerade nähen, Ecken, Wendeöffnung"},
+  {n:2,name:"Saubere Kanten",txt:"Versäubern, Säume, Tunnel"},
+  {n:3,name:"Kurven & Passform",txt:"Rundungen, Maße, Anpassen"},
+  {n:4,name:"Verschlüsse & Jersey",txt:"Reißverschluss, Knöpfe, dehnbare Stoffe"}],
+ stufe:"Stufe",
+ ausTitle:"Ausstattung",
+ ausIntro:"Was du zum Nähen wirklich brauchst und was warten kann. Kurz gesagt: Eine normale Nähmaschine ist Pflicht, die Overlock ist ein Extra.",
+ ausMust:"Das brauchst du auf jeden Fall",
+ ausOpt:"Schön zu haben, aber kein Muss",
+ cmpTitle:"Nähmaschine oder Overlock: Was kann was?",
+ cmpNm:"Nähmaschine",cmpOl:"Overlock",
+ cmpWhy:"Die Overlock näht immer direkt an der Stoffkante und schneidet dabei ab. Absteppen, Säume, Tunnel, Taschen aufnähen oder Reißverschlüsse gehen nur mit der normalen Nähmaschine. Deshalb fangen alle bei Nahtklar mit der Nähmaschine an. Kanten versäubern kann sie mit dem Zickzackstich auch.",
+ cmp:[
+  ["Teile zusammennähen",2,2],["Kanten versäubern",1,2],["Absteppen und Säume",2,0],["Tunnel und Bänder",2,0],
+  ["Taschen aufnähen",2,0],["Reißverschluss und Knopflöcher",2,0],["Dehnbare Stoffe (Jersey)",1,2]],
+ cmpKey:["geht nicht","geht, aber langsamer","sehr gut"],
+ must:[
+  ["Nähmaschine","Eine einfache Maschine mit Geradstich und Zickzackstich reicht völlig."],
+  ["Stoffschere","Nur für Stoff benutzen, sonst wird sie schnell stumpf."],
+  ["Stecknadeln oder Stoffklammern","Halten die Teile zusammen, bevor du nähst."],
+  ["Maßband","Zum Maßnehmen am Körper und am Stoff."],
+  ["Kreide oder Markierstift","Zum Anzeichnen auf dem Stoff, lässt sich wieder entfernen."],
+  ["Bügeleisen","Sauberes Bügeln macht die Hälfte einer sauberen Naht aus."],
+  ["Nahttrenner","Jeder trennt mal etwas auf. Damit geht es schnell und ohne Löcher."],
+  ["Nähgarn und Nadeln","Allesnäher-Garn und Universalnadeln Stärke 80 passen für die ersten Projekte."]],
+ opt:[
+  ["Overlock","Versäubert und näht in einem Schritt, super für Jersey. Ersetzt die Nähmaschine aber nicht."],
+  ["Zackenschere","Schneidet Kanten im Zickzack, damit sie weniger fransen."],
+  ["Rollschneider und Schneidematte","Schneller und genauer zuschneiden, vor allem bei geraden Kanten."],
+  ["Schneiderlineal","Lange gerade Linien und Abstände sauber anzeichnen."]],
+
+ schnitteTitle:"Fertige Schnitte",
+ schnitteIntro:"Sofort loslegen: Diese Schnitte sind für den Einstieg gemacht. Das Schild zeigt die Stufe, die Liste zeigt, was du vorher können solltest.",
+ need:"Das brauchst du dafür",
+ cut:"Zuschnitt",
+ kats:{alle:"Alle",taschen:"Taschen",wohnen:"Wohnen & Küche",kleidung:"Kleidung",geschenke:"Geschenke",kuscheltiere:"Kuscheltiere",kinder:"Kinder"},
+ soonTitle:"Kommt bald",
+ soon:[
+  {kat:"taschen",stufe:4,name:"Rucksack"},
+  {kat:"kleidung",stufe:3,name:"Schlafanzughose"},
+  {kat:"kleidung",stufe:4,name:"Jersey-Shirt"},
+  {kat:"geschenke",stufe:2,name:"Brillenetui"},
+  {kat:"kuscheltiere",stufe:3,name:"Hase mit Schlappohren"},
+  {kat:"kinder",stufe:3,name:"Kinder-Pumphose"},
+  {kat:"kinder",stufe:4,name:"Wendemütze aus Jersey"}],
+ material:"Material",
+ time:"Dauer",
+ openGuide:"Anleitung öffnen",
+ pdf:"Schnitt als PDF (folgt)",
+ pdfOpen:"Schnitt als PDF",
+ pdfReady:"Schnittteile zum Ausdrucken (PDF in Arbeit)",
+ masseTitle:"Meine Maße",
+ masseIntro:"Trag deine Maße einmal ein. Sie bleiben auf diesem Gerät gespeichert und werden für Schnitte nach Maß benutzt.",
+ howMeasure:"Wie messe ich richtig?",
+ saved:"Gespeichert",
+ masse:[
+  {id:"brust",l:"Brustumfang",hint:"An der stärksten Stelle, Maßband waagerecht"},
+  {id:"taille",l:"Taillenumfang",hint:"An der schmalsten Stelle, locker messen"},
+  {id:"huefte",l:"Hüftumfang",hint:"An der stärksten Stelle über dem Po"},
+  {id:"groesse",l:"Körpergröße",hint:"Ohne Schuhe"}],
+ nachTitle:"Schnitt nach Maß",
+ nachIntro:"Hier entsteht dein Schnitt aus deinen eigenen Maßen. Als erstes Modell: das Neckholder-Top zum Binden.",
+ nachPreview:"Vorschau: So schneidest du dein Neckholder-Top zu",
+ nachMissing:"Trag zuerst deinen Brustumfang ein.",
+ toMasse:"Zu meinen Maßen",
+ nachDraft:"Vorschau mit vorläufigen Formeln. Die Werte werden noch geprüft, bevor die App startet.",
+ piece:"Dreieck",
+ pieceCount:"4 × zuschneiden (2 außen, 2 innen)",
+ width:"Breite",height:"Höhe",band:"Unterband",neck:"Nackenbänder",fabric:"Stoffbedarf ungefähr",
+ incl:"inklusive 1 cm Nahtzugabe und Tunnel",
+ later:"Später nach Maß: Schlafanzughose, Knoten-Top und Wickeltop (Stufe 3).",
+ wissenTitle:"Nähwissen",
+ wissenIntro:"Alle Erklärvideos, sortiert nach deinem Lernweg. Jedes Video dauert etwa 35 Sekunden.",
+ videoSoon:"Video folgt",
+ videoFrom:"Erscheint am",
+ videoPlaceholder:"Hier läuft später das Video. Das Video-Programm wird gerade ausgewählt.",
+ comingStufe:"Videos für diese Stufe kommen nach dem Start.",
+ close:"Schließen",
+ anlTitle:"Anleitung",
+ anlIntro:"Wähle deinen Schnitt. Hake jeden Schritt ab, wenn du ihn geschafft hast.",
+ variant:"Variante",
+ draft:"Entwurf: Schritte und Maße werden vor dem Start fachlich geprüft.",
+ progress:"geschafft",
+ reset:"Häkchen zurücksetzen",
+ watch:"Video",
+ sample:"Beispielinhalte im Prototyp"
+}};
+const LANG = "de";
+const t = TEXT[LANG];
+
+/* ===== Videos (Teil = Instagram-Folge) ===== */
+const VIDEOS = [
+ {id:"v1",teil:1,stufe:1,title:"Overlock oder Nähmaschine",date:"21.12."},
+ {id:"v3",teil:3,stufe:1,title:"Was ist eine saubere Naht?",date:"23.12."},
+ {id:"vm",stufe:1,title:"Richtig Maß nehmen"},
+ {id:"vg",stufe:1,title:"Gerade nähen und verriegeln"},
+ {id:"vw",stufe:1,title:"Ecken nähen und wenden"},
+ {id:"v2",teil:2,stufe:2,title:"Warum braucht man eine Versäuberung?",date:"22.12."},
+ {id:"v4",teil:4,stufe:2,title:"Versäubern mit Zickzackstich",date:"24.12."},
+ {id:"v5",teil:5,stufe:2,title:"Der Overlockstich deiner Nähmaschine",date:"25.12."},
+ {id:"v6",teil:6,stufe:2,title:"Die Zackenschere",date:"26.12."},
+ {id:"v7",teil:7,stufe:2,title:"Kante umbuggen und absteppen",date:"27.12."},
+ {id:"v8",teil:8,stufe:2,title:"Französische Naht",date:"28.12."},
+ {id:"v9",teil:9,stufe:2,title:"Kappnaht",date:"29.12."},
+ {id:"v10",teil:10,stufe:2,title:"Einfassen mit Schrägband",date:"30.12."},
+ {id:"v11",teil:11,stufe:2,title:"Welche Versäuberung für welchen Stoff?",date:"31.12."},
+ {id:"vt",stufe:2,title:"Tunnel nähen und Gummi einziehen"},
+ {id:"vb",stufe:2,title:"Taschenboden abnähen"},
+ {id:"vp",stufe:1,title:"Schnitt ausdrucken und zusammenkleben"},
+ {id:"vk",stufe:3,title:"Kurven nähen und einknipsen"},
+ {id:"vh",stufe:3,title:"Öffnung von Hand schließen (Leiterstich)"},
+ {id:"vr",stufe:4,title:"Reißverschluss einnähen"}
+];
+const vid = id => VIDEOS.find(v=>v.id===id);
+/* Schnittteile (mm, aus gen.py erzeugt) */
+const PIECES = {"laetzchen": "<svg viewBox=\"-20 -20 293 424\" role=\"img\" aria-label=\"Schnittteile Lätzchen\"><path d=\"M35.5 21.9 L35.0 22.5 L34.5 23.2 L32.1 27.0 L31.8 27.5 L29.6 31.6 L29.4 32.0 L27.2 36.3 L27.0 36.7 L25.1 41.1 L24.9 41.5 L23.1 46.2 L22.9 46.6 L21.2 51.5 L21.1 51.8 L19.5 56.9 L19.4 57.2 L18.0 62.5 L17.9 62.8 L16.6 68.4 L16.5 68.6 L15.3 74.4 L15.3 74.6 L14.2 80.6 L14.1 80.8 L13.1 86.9 L13.1 87.1 L12.2 93.5 L12.2 93.7 L11.4 100.2 L11.4 100.4 L10.7 107.2 L10.7 107.3 L10.1 114.3 L10.1 114.5 L9.5 121.7 L9.5 121.8 L9.1 129.2 L9.1 129.3 L8.8 136.9 L8.7 137.0 L8.5 144.8 L8.5 144.9 L8.3 152.9 L8.3 153.0 L8.1 161.3 L8.1 161.3 L8.0 169.8 L8.0 169.8 L8.0 178.5 L8.0 178.5 L8.0 308.5 L8.0 308.9 L8.2 314.4 L8.3 315.2 L8.9 320.3 L9.0 321.2 L10.1 326.1 L10.3 327.0 L11.7 331.6 L12.1 332.5 L13.9 336.8 L14.4 337.7 L16.6 341.7 L17.2 342.6 L19.8 346.3 L20.4 347.2 L23.4 350.6 L24.1 351.3 L27.5 354.5 L28.2 355.1 L31.9 358.1 L32.6 358.6 L36.8 361.3 L37.4 361.7 L42.0 364.2 L42.6 364.5 L47.5 366.7 L48.0 367.0 L53.3 369.0 L53.8 369.1 L59.4 370.9 L59.9 371.1 L65.8 372.6 L66.3 372.7 L72.5 374.1 L72.9 374.2 L79.6 375.3 L79.9 375.4 L86.9 376.3 L87.2 376.4 L94.5 377.1 L94.8 377.2 L102.4 377.8 L102.7 377.8 L110.6 378.2 L110.8 378.2 L119.1 378.4 L119.3 378.4 L127.9 378.5 L128.1 378.5 L136.7 378.4 L136.9 378.4 L145.2 378.2 L145.4 378.2 L153.3 377.8 L153.6 377.8 L161.2 377.2 L161.5 377.1 L168.8 376.4 L169.1 376.3 L176.1 375.4 L176.4 375.3 L183.1 374.2 L183.5 374.1 L189.7 372.7 L190.2 372.6 L196.1 371.1 L196.6 370.9 L202.2 369.1 L202.7 369.0 L208.0 367.0 L208.5 366.7 L213.4 364.5 L214.0 364.2 L218.6 361.7 L219.2 361.3 L223.4 358.6 L224.1 358.1 L227.8 355.1 L228.5 354.5 L231.9 351.3 L232.6 350.6 L235.6 347.2 L236.2 346.3 L238.8 342.6 L239.4 341.7 L241.6 337.7 L242.1 336.8 L243.9 332.5 L244.3 331.6 L245.7 327.0 L245.9 326.1 L247.0 321.2 L247.1 320.3 L247.7 315.2 L247.8 314.4 L248.0 308.9 L248.0 308.5 L248.0 178.5 L248.0 178.5 L248.0 169.8 L248.0 169.8 L247.9 161.3 L247.9 161.3 L247.7 153.0 L247.7 152.9 L247.5 144.9 L247.5 144.8 L247.3 137.0 L247.2 136.9 L246.9 129.3 L246.9 129.2 L246.5 121.8 L246.5 121.7 L245.9 114.5 L245.9 114.3 L245.3 107.3 L245.3 107.2 L244.6 100.4 L244.6 100.2 L243.8 93.7 L243.8 93.5 L242.9 87.1 L242.9 86.9 L241.9 80.8 L241.8 80.6 L240.7 74.6 L240.7 74.4 L239.5 68.6 L239.4 68.4 L238.1 62.8 L238.0 62.5 L236.6 57.2 L236.5 56.9 L234.9 51.8 L234.8 51.5 L233.1 46.6 L232.9 46.2 L231.1 41.5 L230.9 41.1 L229.0 36.7 L228.8 36.3 L226.6 32.0 L226.4 31.6 L224.2 27.5 L223.9 27.0 L221.5 23.2 L221.0 22.5 L220.5 21.9 L219.1 20.3 L218.7 19.9 L217.3 18.5 L216.9 18.1 L215.5 16.8 L215.1 16.4 L213.6 15.2 L213.2 14.8 L211.7 13.8 L211.2 13.4 L209.7 12.5 L209.1 12.1 L207.6 11.3 L207.0 11.0 L205.5 10.3 L204.7 10.0 L203.2 9.5 L202.5 9.2 L200.9 8.8 L200.1 8.6 L198.6 8.3 L197.8 8.2 L196.2 8.1 L195.4 8.0 L193.8 8.0 L193.0 8.0 L191.4 8.1 L190.6 8.2 L189.0 8.5 L188.2 8.6 L186.7 9.0 L185.9 9.2 L184.4 9.7 L183.7 10.0 L182.1 10.6 L181.5 10.9 L179.9 11.7 L179.3 11.9 L177.7 12.8 L177.2 13.1 L175.6 14.2 L175.1 14.5 L173.5 15.6 L173.1 15.9 L171.5 17.2 L171.1 17.5 L169.5 18.9 L168.8 19.6 L168.1 20.4 L167.6 21.2 L167.1 22.0 L166.7 22.9 L166.4 23.8 L166.2 24.8 L166.0 25.7 L166.0 26.7 L166.1 27.7 L166.2 28.6 L167.1 32.6 L167.9 36.5 L168.7 40.4 L169.4 44.2 L170.2 48.0 L170.8 51.8 L171.4 55.6 L171.9 59.3 L172.4 63.0 L172.8 66.6 L173.1 70.2 L173.4 73.8 L173.6 77.4 L173.6 80.9 L173.6 84.5 L173.5 88.0 L173.3 91.4 L172.9 94.9 L172.5 98.3 L172.0 101.7 L171.3 105.2 L170.5 108.6 L169.6 112.0 L168.5 115.5 L168.4 115.6 L167.2 119.6 L166.0 123.1 L164.7 126.2 L163.3 129.1 L161.9 131.7 L160.5 134.0 L159.0 136.0 L157.5 137.9 L156.0 139.5 L154.5 140.9 L152.9 142.1 L151.3 143.2 L149.7 144.2 L148.0 145.0 L146.3 145.8 L144.5 146.4 L142.7 146.9 L140.8 147.4 L138.8 147.8 L136.8 148.1 L134.6 148.3 L132.5 148.4 L130.3 148.5 L128.0 148.5 L125.7 148.5 L123.5 148.4 L121.4 148.3 L119.2 148.1 L117.2 147.8 L115.2 147.4 L113.3 146.9 L111.5 146.4 L109.7 145.8 L108.0 145.0 L106.3 144.2 L104.7 143.2 L103.1 142.1 L101.5 140.9 L100.0 139.5 L98.5 137.9 L97.0 136.0 L95.5 134.0 L94.1 131.7 L92.7 129.1 L91.3 126.2 L90.0 123.1 L88.8 119.6 L87.6 115.6 L87.5 115.5 L86.4 112.0 L85.5 108.6 L84.7 105.2 L84.0 101.7 L83.5 98.3 L83.1 94.9 L82.7 91.4 L82.5 88.0 L82.4 84.5 L82.4 80.9 L82.4 77.4 L82.6 73.8 L82.9 70.2 L83.2 66.6 L83.6 63.0 L84.1 59.3 L84.6 55.6 L85.2 51.8 L85.8 48.0 L86.6 44.2 L87.3 40.4 L88.1 36.5 L88.9 32.6 L89.8 28.6 L89.9 27.7 L90.0 26.7 L90.0 25.7 L89.8 24.8 L89.6 23.8 L89.3 22.9 L88.9 22.0 L88.4 21.2 L87.9 20.4 L87.2 19.6 L86.5 18.9 L84.9 17.5 L84.5 17.2 L82.9 15.9 L82.5 15.6 L80.9 14.5 L80.4 14.2 L78.8 13.1 L78.3 12.8 L76.7 11.9 L76.1 11.7 L74.5 10.9 L73.9 10.6 L72.3 10.0 L71.6 9.7 L70.1 9.2 L69.3 9.0 L67.8 8.6 L67.0 8.5 L65.4 8.2 L64.6 8.1 L63.0 8.0 L62.2 8.0 L60.6 8.0 L59.8 8.1 L58.2 8.2 L57.4 8.3 L55.9 8.6 L55.1 8.8 L53.5 9.2 L52.8 9.5 L51.3 10.0 L50.5 10.3 L49.0 11.0 L48.4 11.3 L46.9 12.1 L46.3 12.5 L44.8 13.4 L44.3 13.8 L42.8 14.8 L42.4 15.2 L40.9 16.4 L40.5 16.8 L39.1 18.1 L38.7 18.5 L37.3 19.9 L36.9 20.3 L35.5 21.9Z\" fill=\"var(--card)\" stroke=\"var(--deep)\" stroke-width=\"2\"/><path d=\"M43.0 28.5 L40.6 32.4 L38.3 36.4 L36.2 40.7 L34.2 45.2 L32.4 49.9 L30.7 54.8 L29.1 59.9 L27.6 65.2 L26.3 70.7 L25.1 76.4 L24.0 82.4 L23.0 88.5 L22.1 94.9 L21.3 101.4 L20.6 108.2 L20.0 115.2 L19.5 122.4 L19.1 129.8 L18.7 137.4 L18.5 145.2 L18.3 153.2 L18.1 161.4 L18.0 169.9 L18.0 178.5 L18.0 308.5 L18.2 314.0 L18.8 319.2 L19.9 324.0 L21.3 328.6 L23.1 332.9 L25.3 336.9 L28.0 340.6 L31.0 344.1 L34.3 347.3 L38.1 350.2 L42.2 352.9 L46.8 355.4 L51.6 357.6 L56.8 359.6 L62.4 361.4 L68.4 363.0 L74.7 364.3 L81.3 365.5 L88.2 366.4 L95.5 367.2 L103.2 367.8 L111.1 368.2 L119.4 368.4 L128.0 368.5 L136.6 368.4 L144.9 368.2 L152.8 367.8 L160.5 367.2 L167.8 366.4 L174.7 365.5 L181.3 364.3 L187.6 363.0 L193.6 361.4 L199.2 359.6 L204.4 357.6 L209.2 355.4 L213.8 352.9 L217.9 350.2 L221.7 347.3 L225.0 344.1 L228.0 340.6 L230.7 336.9 L232.9 332.9 L234.7 328.6 L236.1 324.0 L237.2 319.2 L237.8 314.0 L238.0 308.5 L238.0 178.5 L238.0 169.9 L237.9 161.4 L237.7 153.2 L237.5 145.2 L237.3 137.4 L236.9 129.8 L236.5 122.4 L236.0 115.2 L235.4 108.2 L234.7 101.4 L233.9 94.9 L233.0 88.5 L232.0 82.4 L230.9 76.4 L229.7 70.7 L228.4 65.2 L226.9 59.9 L225.3 54.8 L223.6 49.9 L221.8 45.2 L219.8 40.7 L217.7 36.4 L215.4 32.4 L213.0 28.5 L211.6 26.9 L210.1 25.4 L208.7 24.1 L207.3 22.9 L205.8 21.8 L204.3 20.9 L202.8 20.1 L201.3 19.4 L199.8 18.9 L198.3 18.4 L196.8 18.2 L195.2 18.0 L193.7 18.0 L192.1 18.1 L190.6 18.4 L189.0 18.7 L187.4 19.2 L185.8 19.9 L184.2 20.7 L182.6 21.6 L181.0 22.6 L179.3 23.8 L177.7 25.1 L176.0 26.5 L176.9 30.5 L177.7 34.5 L178.5 38.4 L179.3 42.4 L180.0 46.3 L180.7 50.2 L181.3 54.1 L181.9 57.9 L182.3 61.8 L182.8 65.6 L183.1 69.4 L183.4 73.3 L183.5 77.1 L183.6 80.9 L183.6 84.7 L183.5 88.4 L183.2 92.2 L182.9 96.0 L182.4 99.7 L181.8 103.5 L181.1 107.3 L180.2 111.0 L179.2 114.8 L178.0 118.5 L176.7 122.7 L175.3 126.7 L173.8 130.3 L172.2 133.6 L170.5 136.7 L168.8 139.5 L166.9 142.1 L165.0 144.4 L163.1 146.6 L161.0 148.5 L158.9 150.1 L156.8 151.6 L154.5 153.0 L152.3 154.1 L150.0 155.1 L147.6 155.9 L145.3 156.6 L142.8 157.2 L140.4 157.6 L138.0 158.0 L135.5 158.2 L133.0 158.4 L130.5 158.5 L128.0 158.5 L125.5 158.5 L123.0 158.4 L120.5 158.2 L118.0 158.0 L115.6 157.6 L113.2 157.2 L110.7 156.6 L108.4 155.9 L106.0 155.1 L103.7 154.1 L101.5 153.0 L99.2 151.6 L97.1 150.1 L95.0 148.5 L92.9 146.6 L91.0 144.4 L89.1 142.1 L87.2 139.5 L85.5 136.7 L83.8 133.6 L82.2 130.3 L80.7 126.7 L79.3 122.7 L78.0 118.5 L76.8 114.8 L75.8 111.0 L74.9 107.3 L74.2 103.5 L73.6 99.7 L73.1 96.0 L72.8 92.2 L72.5 88.4 L72.4 84.7 L72.4 80.9 L72.5 77.1 L72.6 73.3 L72.9 69.4 L73.2 65.6 L73.7 61.8 L74.1 57.9 L74.7 54.1 L75.3 50.2 L76.0 46.3 L76.7 42.4 L77.5 38.4 L78.3 34.5 L79.1 30.5 L80.0 26.5 L78.3 25.1 L76.7 23.8 L75.0 22.6 L73.4 21.6 L71.8 20.7 L70.2 19.9 L68.6 19.2 L67.0 18.7 L65.4 18.4 L63.9 18.1 L62.3 18.0 L60.8 18.0 L59.2 18.2 L57.7 18.4 L56.2 18.9 L54.7 19.4 L53.2 20.1 L51.7 20.9 L50.2 21.8 L48.8 22.9 L47.3 24.1 L45.9 25.4 L44.4 26.9 L43.0 28.5Z\" fill=\"none\" stroke=\"var(--rose)\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><text x=\"128\" y=\"137\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"var(--ink)\">Lätzchen</text></svg>", "wal": "<svg viewBox=\"-20 -20 408 454\" role=\"img\" aria-label=\"Schnittteile Kuschelwal\"><path d=\"M8.0 129.9 L8.2 134.8 L8.3 135.7 L8.9 140.4 L9.1 141.3 L10.1 145.8 L10.4 146.7 L11.8 151.0 L12.2 151.9 L14.0 156.0 L14.4 156.9 L16.7 160.8 L17.2 161.6 L19.8 165.3 L20.4 166.0 L23.4 169.5 L24.0 170.1 L27.3 173.4 L28.0 174.0 L31.7 177.1 L32.3 177.6 L36.5 180.5 L37.0 180.9 L41.5 183.6 L42.1 183.9 L46.9 186.5 L47.5 186.8 L52.7 189.1 L53.2 189.3 L58.7 191.5 L59.2 191.7 L65.1 193.7 L65.5 193.9 L71.8 195.7 L72.2 195.8 L78.8 197.5 L79.1 197.6 L86.1 199.1 L86.4 199.2 L93.7 200.5 L94.0 200.6 L101.6 201.8 L101.9 201.8 L109.8 202.8 L110.1 202.8 L118.4 203.7 L118.6 203.7 L127.2 204.4 L127.4 204.4 L136.1 204.9 L136.4 205.0 L145.0 205.2 L145.3 205.2 L153.7 205.2 L154.1 205.2 L162.4 204.9 L162.7 204.9 L170.9 204.4 L171.2 204.3 L179.2 203.6 L179.5 203.5 L187.4 202.5 L187.7 202.4 L195.4 201.2 L195.7 201.1 L203.2 199.6 L203.5 199.5 L210.8 197.8 L211.2 197.7 L218.2 195.7 L218.6 195.6 L225.5 193.3 L225.9 193.2 L232.5 190.7 L232.9 190.6 L239.2 187.9 L239.6 187.7 L245.7 184.8 L246.2 184.6 L252.0 181.4 L252.4 181.2 L258.0 177.8 L258.4 177.5 L263.7 173.9 L264.2 173.6 L269.1 169.7 L269.6 169.4 L274.2 165.3 L274.7 164.9 L279.0 160.7 L279.5 160.2 L283.5 155.7 L283.9 155.2 L285.3 153.5 L287.0 154.8 L289.2 156.5 L291.5 158.3 L291.5 158.3 L293.9 160.2 L293.9 160.2 L296.4 162.1 L296.5 162.1 L299.0 164.1 L299.1 164.1 L301.8 166.1 L301.8 166.1 L304.6 168.2 L304.7 168.2 L307.6 170.3 L307.7 170.3 L310.6 172.4 L310.7 172.5 L313.8 174.6 L314.0 174.7 L317.2 176.7 L317.3 176.8 L320.6 178.9 L320.8 179.0 L324.2 181.1 L324.4 181.2 L328.0 183.2 L328.2 183.3 L331.9 185.4 L332.1 185.5 L335.9 187.5 L336.1 187.6 L340.1 189.6 L340.3 189.7 L344.4 191.6 L344.7 191.7 L348.9 193.6 L349.9 194.0 L350.8 194.2 L351.8 194.4 L352.8 194.5 L353.8 194.4 L354.8 194.3 L355.8 194.1 L356.7 193.7 L357.6 193.3 L358.5 192.8 L359.3 192.2 L360.1 191.5 L360.7 190.8 L361.3 190.0 L361.8 189.1 L362.3 188.2 L362.6 187.3 L362.8 186.3 L363.0 185.3 L363.0 184.3 L362.9 183.3 L362.8 182.3 L362.1 179.2 L362.0 178.9 L361.2 175.8 L361.2 175.5 L360.3 172.4 L360.2 172.1 L359.2 169.0 L359.1 168.7 L358.0 165.6 L357.9 165.3 L356.7 162.2 L356.6 161.9 L355.3 158.9 L355.1 158.6 L353.7 155.6 L353.6 155.3 L352.1 152.3 L351.9 152.0 L350.3 149.1 L350.1 148.8 L348.4 145.9 L348.2 145.6 L346.4 142.8 L346.2 142.5 L344.3 139.7 L344.1 139.5 L342.1 136.7 L341.8 136.5 L339.7 133.8 L339.5 133.5 L337.2 130.9 L337.0 130.6 L334.7 128.1 L334.4 127.8 L332.0 125.4 L331.7 125.1 L329.1 122.7 L328.9 122.5 L326.2 120.2 L325.9 119.9 L323.2 117.7 L323.1 117.7 L325.3 114.9 L325.5 114.7 L327.8 111.7 L328.0 111.4 L330.1 108.4 L330.3 108.1 L332.4 105.0 L332.6 104.7 L334.6 101.4 L334.8 101.2 L336.8 97.8 L336.9 97.5 L338.8 94.1 L338.9 93.8 L340.8 90.2 L340.9 90.0 L342.6 86.3 L342.8 86.0 L344.4 82.2 L344.6 82.0 L346.1 78.0 L346.2 77.8 L347.8 73.8 L347.9 73.5 L349.3 69.4 L349.4 69.2 L350.7 64.9 L350.8 64.7 L352.0 60.4 L352.1 60.1 L353.3 55.7 L353.3 55.5 L354.4 50.9 L354.5 50.7 L355.4 46.1 L355.5 45.8 L356.4 41.1 L356.4 40.8 L357.2 36.0 L357.2 35.8 L357.9 30.8 L358.0 29.8 L358.0 28.9 L357.9 27.9 L357.7 26.9 L357.4 26.0 L357.0 25.1 L356.5 24.2 L355.9 23.4 L355.3 22.6 L354.6 21.9 L353.8 21.3 L353.0 20.8 L352.1 20.4 L351.2 20.0 L350.2 19.7 L349.3 19.5 L348.3 19.5 L347.3 19.5 L346.3 19.6 L345.4 19.8 L344.4 20.1 L340.8 21.5 L340.0 21.9 L336.5 23.5 L335.8 23.9 L332.4 25.9 L331.8 26.3 L328.5 28.5 L328.0 28.9 L324.9 31.3 L324.4 31.7 L321.5 34.3 L321.1 34.7 L318.2 37.5 L317.9 37.8 L315.1 40.8 L314.8 41.1 L312.2 44.3 L311.9 44.5 L309.4 47.8 L309.2 48.0 L306.7 51.4 L306.6 51.6 L304.2 55.0 L304.0 55.2 L301.7 58.6 L301.6 58.8 L299.4 62.3 L299.3 62.4 L297.2 65.9 L297.1 66.0 L295.0 69.5 L295.0 69.5 L292.9 73.0 L292.9 73.0 L290.9 76.4 L289.7 78.3 L287.8 74.8 L287.6 74.5 L285.2 70.3 L285.0 70.0 L282.3 65.8 L282.0 65.5 L279.1 61.4 L278.9 61.0 L275.7 56.9 L275.4 56.6 L272.0 52.6 L271.7 52.2 L268.0 48.3 L267.7 47.9 L263.8 44.1 L263.4 43.8 L259.2 40.0 L258.8 39.7 L254.4 36.1 L254.0 35.8 L249.3 32.3 L248.9 32.0 L243.9 28.7 L243.4 28.5 L238.1 25.4 L237.7 25.1 L232.1 22.2 L231.6 22.0 L225.8 19.4 L225.3 19.2 L219.2 16.8 L218.7 16.6 L212.2 14.5 L211.7 14.3 L205.0 12.5 L204.5 12.4 L197.4 10.9 L196.9 10.8 L189.6 9.6 L188.9 9.5 L177.7 8.5 L177.2 8.5 L166.2 8.0 L165.7 8.0 L154.8 8.0 L154.3 8.1 L143.6 8.6 L143.2 8.6 L132.7 9.7 L132.2 9.7 L122.0 11.3 L121.4 11.4 L111.5 13.4 L111.0 13.6 L101.4 16.1 L100.8 16.3 L91.6 19.3 L91.0 19.5 L82.1 23.0 L81.5 23.2 L73.0 27.2 L72.4 27.5 L64.4 32.0 L63.8 32.3 L56.2 37.3 L55.6 37.7 L48.5 43.1 L47.9 43.6 L41.4 49.4 L40.8 50.0 L34.8 56.3 L34.3 56.9 L28.9 63.7 L28.3 64.4 L23.6 71.6 L23.1 72.4 L19.0 80.0 L18.6 80.8 L15.1 88.9 L14.8 89.8 L12.1 98.3 L11.8 99.2 L9.9 108.1 L9.7 109.0 L8.5 118.4 L8.4 119.3 L8.0 129.0 L8.0 129.9Z\" fill=\"var(--card)\" stroke=\"var(--deep)\" stroke-width=\"2\"/><path d=\"M18.0 129.5 L18.4 119.7 L19.6 110.3 L21.6 101.4 L24.3 92.8 L27.8 84.8 L31.9 77.1 L36.7 69.9 L42.1 63.2 L48.0 56.9 L54.6 51.0 L61.7 45.6 L69.2 40.7 L77.3 36.3 L85.8 32.3 L94.7 28.8 L103.9 25.8 L113.5 23.2 L123.5 21.2 L133.7 19.6 L144.1 18.6 L154.8 18.0 L165.7 18.0 L176.8 18.5 L188.0 19.5 L195.3 20.6 L202.4 22.1 L209.1 24.0 L215.5 26.1 L221.7 28.5 L227.5 31.1 L233.1 34.0 L238.4 37.1 L243.4 40.4 L248.1 43.8 L252.5 47.5 L256.7 51.2 L260.7 55.1 L264.4 59.0 L267.8 63.1 L271.0 67.2 L273.9 71.3 L276.6 75.4 L279.0 79.6 L281.3 83.7 L283.3 87.7 L285.1 91.7 L286.6 95.7 L288.0 99.5 L289.9 96.9 L291.7 94.1 L293.6 91.1 L295.6 88.0 L297.5 84.8 L299.5 81.5 L301.5 78.1 L303.5 74.6 L305.7 71.2 L307.8 67.7 L310.1 64.2 L312.4 60.7 L314.8 57.3 L317.2 54.0 L319.8 50.7 L322.4 47.6 L325.2 44.6 L328.1 41.8 L331.1 39.2 L334.2 36.7 L337.4 34.5 L340.8 32.6 L344.3 30.9 L348.0 29.5 L347.3 34.4 L346.5 39.3 L345.7 44.0 L344.7 48.6 L343.6 53.2 L342.4 57.6 L341.2 61.9 L339.8 66.1 L338.4 70.2 L336.9 74.3 L335.3 78.2 L333.6 82.0 L331.9 85.7 L330.0 89.3 L328.1 92.7 L326.1 96.1 L324.1 99.4 L322.0 102.6 L319.8 105.7 L317.6 108.6 L315.2 111.5 L312.9 114.3 L310.5 116.9 L308.0 119.5 L311.1 121.4 L314.0 123.4 L316.9 125.5 L319.7 127.8 L322.3 130.1 L324.9 132.4 L327.3 134.9 L329.7 137.4 L331.9 140.0 L334.0 142.7 L336.1 145.4 L338.0 148.2 L339.8 151.1 L341.5 153.9 L343.1 156.9 L344.7 159.8 L346.1 162.8 L347.4 165.9 L348.6 168.9 L349.7 172.0 L350.6 175.1 L351.5 178.2 L352.3 181.3 L353.0 184.5 L348.7 182.6 L344.5 180.6 L340.5 178.6 L336.7 176.6 L333.0 174.6 L329.4 172.5 L325.9 170.4 L322.6 168.4 L319.4 166.3 L316.3 164.2 L313.4 162.1 L310.5 160.1 L307.7 158.1 L305.1 156.1 L302.5 154.1 L300.0 152.2 L297.6 150.4 L295.3 148.6 L293.1 146.9 L291.0 145.2 L288.9 143.7 L286.9 142.2 L284.9 140.8 L283.0 139.5 L279.7 144.4 L276.0 149.0 L272.0 153.5 L267.7 157.8 L263.0 161.8 L258.1 165.6 L252.8 169.2 L247.3 172.6 L241.4 175.8 L235.3 178.7 L229.0 181.4 L222.4 183.8 L215.5 186.1 L208.5 188.1 L201.2 189.8 L193.7 191.3 L186.1 192.6 L178.2 193.6 L170.2 194.4 L162.0 194.9 L153.7 195.2 L145.3 195.2 L136.7 195.0 L128.0 194.5 L119.4 193.8 L111.1 192.9 L103.2 191.9 L95.5 190.7 L88.2 189.3 L81.3 187.8 L74.6 186.1 L68.4 184.3 L62.4 182.2 L56.8 180.0 L51.6 177.7 L46.7 175.1 L42.2 172.3 L38.1 169.4 L34.3 166.3 L31.0 163.0 L28.0 159.5 L25.3 155.8 L23.1 151.9 L21.3 147.8 L19.8 143.5 L18.8 139.1 L18.2 134.4 L18.0 129.5Z\" fill=\"none\" stroke=\"var(--rose)\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><path d=\"M18.0 129.5 L18.2 134.4 L18.8 139.1 L19.8 143.5 L21.3 147.8 L23.1 151.9 L25.3 155.8 L28.0 159.5 L31.0 163.0 L34.3 166.3 L38.1 169.4 L42.2 172.3 L46.7 175.1 L51.6 177.7 L56.8 180.0 L62.4 182.2 L68.4 184.3 L74.6 186.1 L81.3 187.8 L88.2 189.3 L95.5 190.7 L103.2 191.9 L111.1 192.9 L119.4 193.8 L128.0 194.5 L136.7 195.0 L145.3 195.2 L153.7 195.2 L162.0 194.9 L170.2 194.4 L178.2 193.6 L186.1 192.6 L193.7 191.3 L201.2 189.8 L208.5 188.1 L215.5 186.1 L222.4 183.8 L229.0 181.4 L235.3 178.7 L241.4 175.8 L247.3 172.6 L252.8 169.2 L258.1 165.6 L263.0 161.8 L267.7 157.8 L272.0 153.5 L276.0 149.0 L279.7 144.4 L283.0 139.5\" fill=\"none\" stroke=\"#2f7fd1\" stroke-width=\"4\"/><path d=\"M18.0 129.5 L6.0 129.5\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><circle cx=\"18.0\" cy=\"129.5\" r=\"3\" fill=\"var(--ink)\"/><text x=\"32.0\" y=\"133.5\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--ink)\">A</text><path d=\"M283.0 139.5 L285.1 151.3\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><circle cx=\"283.0\" cy=\"139.5\" r=\"3\" fill=\"var(--ink)\"/><text x=\"280.6\" y=\"129.7\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--ink)\">B</text><path d=\"M91.7 190.0 L89.6 201.8\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><circle cx=\"91.7\" cy=\"190.0\" r=\"3\" fill=\"var(--ink)\"/><text x=\"94.1\" y=\"180.2\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--ink)\">Flosse</text><text x=\"236\" y=\"113\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"var(--ink)\">Walkörper</text><path d=\"M12.3 283.4 L19.8 288.6 L20.8 289.2 L28.2 293.1 L28.8 293.4 L36.3 296.8 L36.6 296.9 L44.1 300.0 L44.3 300.1 L51.8 303.0 L51.9 303.1 L59.4 305.9 L59.7 306.0 L67.1 308.5 L67.4 308.6 L74.9 310.9 L75.0 310.9 L82.5 313.1 L82.7 313.2 L90.2 315.2 L90.4 315.2 L97.8 317.0 L98.0 317.0 L105.5 318.7 L105.9 318.8 L113.4 320.2 L113.5 320.2 L121.0 321.5 L121.4 321.6 L128.8 322.6 L128.9 322.6 L136.4 323.5 L136.7 323.6 L144.2 324.3 L144.4 324.3 L151.9 324.8 L152.2 324.8 L159.6 325.1 L159.9 325.1 L167.4 325.2 L167.6 325.2 L175.1 325.1 L175.4 325.1 L182.8 324.8 L183.1 324.8 L190.6 324.3 L190.8 324.3 L198.3 323.6 L198.6 323.5 L206.1 322.6 L206.2 322.6 L213.6 321.6 L214.0 321.5 L221.5 320.2 L221.6 320.2 L229.1 318.8 L229.5 318.7 L237.0 317.0 L237.2 317.0 L244.6 315.2 L244.8 315.2 L252.3 313.2 L252.5 313.1 L260.0 310.9 L260.1 310.9 L267.6 308.6 L267.9 308.5 L275.4 306.0 L275.7 305.8 L283.1 303.0 L283.2 303.0 L290.7 300.1 L290.9 300.0 L298.4 296.9 L298.7 296.8 L306.2 293.4 L306.8 293.1 L314.2 289.2 L315.2 288.6 L322.7 283.4 L323.5 282.8 L324.2 282.2 L324.8 281.4 L325.4 280.7 L325.9 279.8 L326.3 279.0 L326.6 278.0 L326.8 277.1 L327.0 276.2 L327.0 275.2 L327.0 274.2 L326.8 273.3 L326.6 272.3 L326.3 271.4 L325.9 270.6 L325.4 269.7 L324.8 268.9 L324.2 268.2 L323.5 267.6 L322.7 267.0 L315.2 261.8 L314.2 261.1 L306.8 257.2 L306.2 257.0 L298.7 253.6 L298.4 253.5 L290.9 250.4 L290.7 250.3 L283.2 247.4 L283.1 247.3 L275.7 244.5 L275.4 244.4 L267.9 241.9 L267.6 241.8 L260.1 239.5 L260.0 239.5 L252.5 237.3 L252.3 237.2 L244.8 235.2 L244.6 235.2 L237.2 233.4 L237.0 233.3 L229.5 231.6 L229.1 231.6 L221.6 230.2 L221.5 230.1 L214.0 228.8 L213.6 228.8 L206.2 227.8 L206.1 227.8 L198.6 226.9 L198.3 226.8 L190.8 226.1 L190.6 226.1 L183.1 225.6 L182.8 225.6 L175.4 225.3 L175.1 225.3 L167.6 225.2 L167.4 225.2 L159.9 225.3 L159.6 225.3 L152.2 225.6 L151.9 225.6 L144.4 226.1 L144.2 226.1 L136.7 226.8 L136.4 226.9 L128.9 227.8 L128.8 227.8 L121.4 228.8 L121.0 228.8 L113.5 230.1 L113.4 230.2 L105.9 231.6 L105.5 231.6 L98.0 233.3 L97.8 233.4 L90.4 235.2 L90.2 235.2 L82.7 237.2 L82.5 237.3 L75.0 239.5 L74.9 239.5 L67.4 241.8 L67.1 241.9 L59.7 244.4 L59.4 244.5 L51.9 247.3 L51.8 247.4 L44.3 250.3 L44.1 250.4 L36.6 253.5 L36.3 253.6 L28.8 257.0 L28.2 257.2 L20.8 261.1 L19.8 261.8 L12.3 267.0 L11.5 267.6 L10.8 268.2 L10.2 268.9 L9.6 269.7 L9.1 270.6 L8.7 271.4 L8.4 272.3 L8.2 273.3 L8.0 274.2 L8.0 275.2 L8.0 276.2 L8.2 277.1 L8.4 278.0 L8.7 279.0 L9.1 279.8 L9.6 280.7 L10.2 281.4 L10.8 282.2 L11.5 282.8 L12.3 283.4Z\" fill=\"var(--card)\" stroke=\"var(--deep)\" stroke-width=\"2\"/><path d=\"M18.0 275.2 L25.5 270.0 L32.9 266.1 L40.4 262.7 L47.9 259.6 L55.4 256.7 L62.9 253.9 L70.3 251.4 L77.8 249.1 L85.3 246.9 L92.8 244.9 L100.2 243.1 L107.7 241.4 L115.2 240.0 L122.7 238.7 L130.1 237.7 L137.6 236.8 L145.1 236.1 L152.6 235.6 L160.0 235.3 L167.5 235.2 L175.0 235.3 L182.4 235.6 L189.9 236.1 L197.4 236.8 L204.9 237.7 L212.3 238.7 L219.8 240.0 L227.3 241.4 L234.8 243.1 L242.2 244.9 L249.7 246.9 L257.2 249.1 L264.7 251.4 L272.2 253.9 L279.6 256.7 L287.1 259.6 L294.6 262.7 L302.1 266.1 L309.5 270.0 L317.0 275.2 L309.5 280.4 L302.1 284.3 L294.6 287.7 L287.1 290.8 L279.6 293.7 L272.2 296.5 L264.7 299.0 L257.2 301.3 L249.7 303.5 L242.2 305.5 L234.8 307.3 L227.3 309.0 L219.8 310.4 L212.3 311.7 L204.9 312.7 L197.4 313.6 L189.9 314.3 L182.4 314.8 L175.0 315.1 L167.5 315.2 L160.0 315.1 L152.6 314.8 L145.1 314.3 L137.6 313.6 L130.1 312.7 L122.7 311.7 L115.2 310.4 L107.7 309.0 L100.2 307.3 L92.8 305.5 L85.3 303.5 L77.8 301.3 L70.3 299.0 L62.9 296.5 L55.4 293.7 L47.9 290.8 L40.4 287.7 L32.9 284.3 L25.5 280.4Z\" fill=\"none\" stroke=\"var(--rose)\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><path d=\"M18.0 275.2 L8.8 282.9\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><circle cx=\"18.0\" cy=\"275.2\" r=\"3\" fill=\"var(--ink)\"/><text x=\"28.7\" y=\"270.2\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--ink)\">A</text><path d=\"M317.0 275.2 L328.8 277.3\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><circle cx=\"317.0\" cy=\"275.2\" r=\"3\" fill=\"var(--ink)\"/><text x=\"303.2\" y=\"276.8\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--ink)\">B</text><path d=\"M115.6 239.9 L113.5 228.1\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><circle cx=\"115.6\" cy=\"239.9\" r=\"3\" fill=\"var(--ink)\"/><text x=\"118.0\" y=\"257.7\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--ink)\">Flosse</text><path d=\"M115.6 310.5 L113.5 322.3\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><circle cx=\"115.6\" cy=\"310.5\" r=\"3\" fill=\"var(--ink)\"/><text x=\"118.0\" y=\"300.7\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--ink)\">Flosse</text><path d=\"M136.2 313.4 L134.2 325.2\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><circle cx=\"136.2\" cy=\"313.4\" r=\"3\" fill=\"var(--ink)\"/><text x=\"138.7\" y=\"303.6\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--ink)\">Wende-</text><path d=\"M198.8 313.4 L200.8 325.2\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><circle cx=\"198.8\" cy=\"313.4\" r=\"3\" fill=\"var(--ink)\"/><text x=\"196.3\" y=\"303.6\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"var(--ink)\">öffnung</text><text x=\"168\" y=\"275\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"var(--ink)\">Bauch</text><path d=\"M9.2 362.5 L11.2 366.2 L11.5 366.7 L13.6 370.2 L14.0 370.7 L16.3 374.1 L16.7 374.5 L19.2 377.7 L19.6 378.2 L22.3 381.2 L22.7 381.6 L25.5 384.5 L25.9 384.8 L28.9 387.5 L29.3 387.9 L32.5 390.4 L32.9 390.7 L36.1 393.1 L36.6 393.3 L39.9 395.5 L40.4 395.8 L43.8 397.8 L44.3 398.0 L47.8 399.8 L48.3 400.0 L51.9 401.7 L52.4 401.9 L56.1 403.3 L56.5 403.5 L60.3 404.7 L60.8 404.9 L64.6 405.9 L65.0 406.1 L68.9 406.9 L69.4 407.0 L73.2 407.7 L73.7 407.8 L77.6 408.3 L78.1 408.3 L82.0 408.6 L82.5 408.6 L86.3 408.7 L86.9 408.7 L90.7 408.6 L91.2 408.6 L95.0 408.3 L95.6 408.2 L99.4 407.7 L100.3 407.5 L101.3 407.2 L102.2 406.8 L103.1 406.4 L103.9 405.8 L104.7 405.2 L105.4 404.5 L106.0 403.7 L106.6 402.9 L107.1 402.0 L107.4 401.1 L107.7 400.1 L107.9 399.1 L108.0 398.1 L108.0 397.2 L107.9 396.2 L107.7 395.2 L107.3 394.2 L105.9 390.5 L105.6 389.8 L103.9 386.2 L103.6 385.5 L101.6 382.1 L101.2 381.5 L99.0 378.1 L98.6 377.6 L96.1 374.4 L95.7 373.9 L93.0 370.8 L92.5 370.4 L89.6 367.5 L89.2 367.1 L86.1 364.3 L85.6 364.0 L82.3 361.4 L81.9 361.1 L78.4 358.7 L78.0 358.4 L74.4 356.2 L73.9 355.9 L70.2 354.0 L69.7 353.7 L65.9 352.0 L65.4 351.7 L61.5 350.2 L61.0 350.0 L57.0 348.7 L56.5 348.5 L52.5 347.4 L51.9 347.3 L47.9 346.4 L47.3 346.3 L43.2 345.7 L42.6 345.6 L38.5 345.3 L37.9 345.3 L33.8 345.2 L33.1 345.2 L29.1 345.4 L28.4 345.5 L24.4 346.0 L23.7 346.1 L19.8 346.9 L19.0 347.1 L15.2 348.2 L14.3 348.5 L13.4 348.9 L12.5 349.4 L11.7 350.0 L11.0 350.7 L10.3 351.4 L9.7 352.2 L9.2 353.0 L8.8 353.9 L8.4 354.8 L8.2 355.8 L8.1 356.8 L8.0 357.8 L8.0 358.8 L8.2 359.7 L8.4 360.7 L8.8 361.6 L9.2 362.5Z\" fill=\"var(--card)\" stroke=\"var(--deep)\" stroke-width=\"2\"/><path d=\"M18.0 357.8 L21.8 356.7 L25.7 355.9 L29.6 355.4 L33.6 355.2 L37.7 355.3 L41.7 355.6 L45.8 356.2 L49.9 357.0 L53.9 358.1 L57.8 359.5 L61.7 361.0 L65.5 362.8 L69.2 364.8 L72.8 366.9 L76.2 369.3 L79.5 371.9 L82.6 374.6 L85.5 377.5 L88.2 380.5 L90.7 383.7 L92.9 387.0 L94.9 390.5 L96.6 394.1 L98.0 397.8 L94.2 398.3 L90.4 398.6 L86.6 398.7 L82.7 398.6 L78.8 398.4 L75.0 397.9 L71.1 397.2 L67.3 396.3 L63.5 395.2 L59.7 394.0 L56.0 392.5 L52.4 390.9 L48.8 389.1 L45.4 387.1 L42.0 384.9 L38.7 382.6 L35.6 380.1 L32.6 377.4 L29.8 374.5 L27.1 371.5 L24.5 368.3 L22.2 365.0 L20.0 361.5 L18.0 357.8Z\" fill=\"none\" stroke=\"var(--rose)\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><text x=\"58\" y=\"377\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"var(--ink)\">Flosse</text></svg>", "eule": "<svg viewBox=\"-20 -20 264 334\" role=\"img\" aria-label=\"Schnittteile Eulen-Körnerkissen\"><path d=\"M30.4 277.5 L35.6 279.2 L36.1 279.4 L41.7 281.0 L42.0 281.1 L48.0 282.6 L48.3 282.7 L54.6 284.0 L54.9 284.1 L61.4 285.3 L61.7 285.3 L68.5 286.3 L68.7 286.4 L75.7 287.2 L75.9 287.2 L83.1 288.0 L83.3 288.0 L90.6 288.5 L90.8 288.5 L98.2 288.9 L98.4 288.9 L105.9 289.2 L106.1 289.2 L113.6 289.2 L113.8 289.2 L121.3 289.2 L121.5 289.2 L129.0 288.9 L129.2 288.9 L136.6 288.5 L136.8 288.5 L144.1 288.0 L144.3 288.0 L151.4 287.2 L151.7 287.2 L158.7 286.4 L158.9 286.3 L165.7 285.3 L166.0 285.3 L172.5 284.1 L172.8 284.0 L179.1 282.7 L179.4 282.6 L185.3 281.1 L185.7 281.0 L191.3 279.4 L191.8 279.2 L197.0 277.5 L197.9 277.1 L198.7 276.6 L199.5 276.1 L200.3 275.5 L201.0 274.8 L201.6 274.1 L202.2 273.3 L202.7 272.4 L203.1 271.5 L205.5 265.1 L205.6 264.7 L207.8 258.0 L207.9 257.6 L209.9 250.7 L210.0 250.3 L211.8 243.1 L211.8 242.8 L213.4 235.4 L213.5 235.1 L214.9 227.4 L214.9 227.2 L216.1 219.3 L216.1 219.1 L217.1 211.1 L217.2 210.8 L218.0 202.7 L218.0 202.5 L218.6 194.2 L218.6 194.0 L219.1 185.7 L219.1 185.5 L219.3 177.0 L219.3 176.8 L219.4 168.4 L219.4 168.2 L219.3 159.7 L219.3 159.5 L219.0 151.0 L219.0 150.7 L218.5 142.3 L218.5 142.1 L217.8 133.6 L217.8 133.4 L217.0 125.0 L217.0 124.8 L216.0 116.5 L216.0 116.3 L214.8 108.0 L214.8 107.8 L213.5 99.7 L213.4 99.5 L212.0 91.6 L211.9 91.3 L210.3 83.5 L210.2 83.3 L208.6 76.4 L203.7 17.2 L203.5 16.2 L203.3 15.2 L203.0 14.3 L202.6 13.4 L202.1 12.6 L201.5 11.8 L200.9 11.0 L200.1 10.4 L199.4 9.8 L198.5 9.2 L197.6 8.8 L196.7 8.5 L195.8 8.2 L194.8 8.1 L193.8 8.0 L192.8 8.0 L191.9 8.2 L190.9 8.4 L190.0 8.7 L189.1 9.1 L188.2 9.6 L187.4 10.2 L141.2 47.2 L140.8 47.1 L140.6 47.0 L138.1 46.5 L137.9 46.5 L135.4 46.1 L135.2 46.0 L132.7 45.6 L132.5 45.6 L130.0 45.3 L129.8 45.3 L127.3 45.0 L127.1 44.9 L124.6 44.7 L124.4 44.7 L121.9 44.5 L121.7 44.5 L119.2 44.4 L119.0 44.4 L116.5 44.3 L116.3 44.3 L113.8 44.2 L113.6 44.2 L111.1 44.3 L110.9 44.3 L108.4 44.4 L108.2 44.4 L105.7 44.5 L105.5 44.5 L103.0 44.7 L102.8 44.7 L100.3 44.9 L100.1 45.0 L97.6 45.3 L97.3 45.3 L94.8 45.6 L94.6 45.6 L92.1 46.0 L91.9 46.1 L89.4 46.5 L89.2 46.5 L86.7 47.0 L86.6 47.1 L86.2 47.2 L39.9 10.2 L39.1 9.6 L38.3 9.1 L37.4 8.7 L36.5 8.4 L35.5 8.2 L34.5 8.0 L33.6 8.0 L32.6 8.1 L31.6 8.2 L30.7 8.5 L29.7 8.8 L28.9 9.2 L28.0 9.8 L27.2 10.4 L26.5 11.0 L25.9 11.8 L25.3 12.6 L24.8 13.4 L24.4 14.3 L24.1 15.2 L23.9 16.2 L23.7 17.2 L18.8 76.4 L17.2 83.3 L17.1 83.5 L15.5 91.3 L15.4 91.6 L13.9 99.5 L13.9 99.7 L12.6 107.8 L12.6 108.0 L11.4 116.3 L11.4 116.5 L10.4 124.8 L10.4 125.0 L9.6 133.4 L9.5 133.6 L8.9 142.1 L8.9 142.3 L8.4 150.7 L8.4 151.0 L8.1 159.5 L8.1 159.7 L8.0 168.2 L8.0 168.4 L8.1 176.8 L8.1 177.0 L8.3 185.5 L8.3 185.7 L8.8 194.0 L8.8 194.2 L9.4 202.5 L9.4 202.7 L10.2 210.8 L10.2 211.1 L11.2 219.1 L11.3 219.3 L12.5 227.2 L12.5 227.4 L13.9 235.1 L14.0 235.4 L15.6 242.8 L15.6 243.1 L17.4 250.3 L17.5 250.7 L19.5 257.6 L19.6 258.0 L21.8 264.7 L21.9 265.1 L24.3 271.5 L24.7 272.4 L25.2 273.3 L25.7 274.1 L26.4 274.8 L27.1 275.5 L27.8 276.1 L28.7 276.6 L29.5 277.1 L30.4 277.5Z\" fill=\"var(--card)\" stroke=\"var(--deep)\" stroke-width=\"2\"/><path d=\"M33.7 268.0 L31.3 261.6 L29.1 254.9 L27.1 247.9 L25.3 240.7 L23.7 233.3 L22.4 225.7 L21.2 217.8 L20.2 209.9 L19.4 201.7 L18.7 193.5 L18.3 185.2 L18.1 176.7 L18.0 168.3 L18.1 159.8 L18.4 151.3 L18.9 142.8 L19.5 134.4 L20.3 126.0 L21.3 117.7 L22.5 109.4 L23.8 101.3 L25.3 93.4 L26.9 85.6 L28.7 78.0 L33.7 18.0 L83.7 58.0 L86.2 57.4 L88.7 56.9 L91.2 56.4 L93.7 55.9 L96.2 55.5 L98.7 55.2 L101.2 54.9 L103.7 54.7 L106.2 54.5 L108.7 54.4 L111.2 54.3 L113.7 54.2 L116.2 54.3 L118.7 54.4 L121.2 54.5 L123.7 54.7 L126.2 54.9 L128.7 55.2 L131.2 55.5 L133.7 55.9 L136.2 56.4 L138.7 56.9 L141.2 57.4 L143.7 58.0 L193.7 18.0 L198.7 78.0 L200.5 85.6 L202.1 93.4 L203.6 101.3 L204.9 109.4 L206.1 117.7 L207.0 126.0 L207.9 134.4 L208.5 142.8 L209.0 151.3 L209.3 159.8 L209.4 168.3 L209.3 176.7 L209.1 185.2 L208.6 193.5 L208.0 201.7 L207.2 209.9 L206.2 217.8 L205.0 225.7 L203.6 233.3 L202.0 240.7 L200.3 247.9 L198.3 254.9 L196.1 261.6 L193.7 268.0 L188.5 269.8 L182.9 271.4 L177.0 272.9 L170.7 274.2 L164.2 275.4 L157.4 276.4 L150.5 277.3 L143.3 278.0 L136.0 278.5 L128.6 278.9 L121.2 279.2 L113.7 279.2 L106.2 279.2 L98.7 278.9 L91.3 278.5 L84.1 278.0 L76.9 277.3 L69.9 276.4 L63.2 275.4 L56.7 274.2 L50.4 272.9 L44.5 271.4 L38.9 269.8 L33.7 268.0Z\" fill=\"none\" stroke=\"var(--rose)\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><text x=\"113\" y=\"166\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"var(--ink)\">Eule</text></svg>"};
+
+/* ===== Fertige Schnitte; o = Text für die Overlock-Variante ===== */
+const SCHNITTE = [
+ {id:"kissen",kat:"wohnen",stufe:1,cut:["2 × Quadrat 42 × 42 cm"],name:"Kissenhülle",size:"40 × 40 cm",time:"ca. 1 Stunde",
+  material:["50 cm Baumwollstoff (Webware)","passendes Nähgarn","Kisseninlett 40 × 40 cm","Stecknadeln, Schere, Maßband"],
+  need:["vg","vw","v4"],
+  steps:[
+   {p:"Stoff waschen, trocknen und glatt bügeln, damit er später nicht einläuft."},
+   {p:"Zwei Quadrate von 42 × 42 cm zuschneiden. Darin steckt 1 cm Nahtzugabe an jeder Seite."},
+   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern.",v:"v4"},
+   {p:"Beide Teile rechts auf rechts legen (schöne Seiten innen) und rundherum feststecken."},
+   {p:"Rundherum mit 1 cm Abstand nähen. Unten 20 cm offen lassen (Wendeöffnung). Am Anfang und Ende verriegeln.",v:"vg"},
+   {p:"Ecken schräg abschneiden, ohne die Naht zu treffen.",v:"vw"},
+   {p:"Hülle durch die Öffnung wenden, Ecken vorsichtig ausformen und bügeln."},
+   {p:"Inlett hineinschieben und die Öffnung knappkantig zunähen."}]},
+ {id:"jute",kat:"taschen",stufe:1,cut:["2 × Rechteck 40 × 46 cm","2 × Henkel 8 × 65 cm"],name:"Jutebeutel",size:"ca. 38 × 42 cm",time:"ca. 1,5 Stunden",
+  material:["50 cm fester Stoff (Canvas, Baumwolle oder Jute)","passendes Nähgarn","Stecknadeln oder Stoffklammern"],
+  need:["vg","v4","v7"],
+  steps:[
+   {p:"Stoff waschen, trocknen und glatt bügeln."},
+   {p:"Zwei Rechtecke von 40 × 46 cm und zwei Henkelstreifen von 8 × 65 cm zuschneiden."},
+   {p:"Alle Kanten mit Zickzackstich versäubern. Jute und Canvas fransen stark, also gründlich!",o:"Alle Kanten mit der Overlock versäubern. Jute und Canvas fransen stark.",v:"v4"},
+   {p:"Beide Rechtecke rechts auf rechts legen. Seiten und Boden mit 1 cm nähen, oben offen lassen. Anfang und Ende verriegeln.",v:"vg"},
+   {p:"Henkel: Streifen längs zur Mitte bügeln, dann noch einmal zusammenfalten (jetzt 2 cm breit). An beiden Längskanten knappkantig absteppen.",v:"v7"},
+   {p:"Oberkante erst 1 cm, dann 3 cm nach innen umbügeln."},
+   {p:"Henkelenden je 10 cm von den Seitennähten unter den Umschlag stecken, Henkel zeigen nach unten."},
+   {p:"Umschlag rundherum knappkantig absteppen. Henkel nach oben klappen und an der Oberkante noch einmal festnähen.",v:"v7"},
+   {p:"Beutel wenden, Ecken ausformen und bügeln."}]},
+ {id:"neck",kat:"kleidung",stufe:2,cut:["4 × Dreieck (Maße unter Schnitt nach Maß)","1 × Unterband","2 × Nackenband 50 × 5 cm"],name:"Neckholder-Top zum Binden",size:"nach deinen Maßen",time:"ca. 2 Stunden",
+  material:["ca. 60 cm leichter Baumwollstoff (Webware)","passendes Nähgarn","Sicherheitsnadel"],
+  need:["vm","vw","v7","vt"],
+  steps:[
+   {p:"Brustumfang unter „Meine Maße“ eintragen. Unter „Schnitt nach Maß“ siehst du deine Zuschnittmaße.",v:"vm"},
+   {p:"Vier gleiche Dreiecke, ein Unterband und zwei Nackenbänder nach deinen Maßen zuschneiden."},
+   {p:"Bänder: längs zur Mitte bügeln, noch einmal falten und knappkantig absteppen. Die Enden nach innen einschlagen und mitnähen.",v:"v7"},
+   {p:"Ein Nackenband an die Spitze eines Dreiecks legen (Band zeigt nach innen). Ein zweites Dreieck rechts auf rechts darauflegen. Beim zweiten Dreieckspaar genauso."},
+   {p:"Bei jedem Paar die beiden schrägen Seiten mit 1 cm nähen, die Unterkante bleibt offen. Spitze knapp abschneiden.",v:"vw"},
+   {p:"Dreiecke wenden, Spitze ausformen und bügeln."},
+   {p:"Unterkanten beider Lagen zusammen mit Zickzackstich versäubern.",o:"Unterkanten beider Lagen zusammen mit der Overlock versäubern.",v:"v4"},
+   {p:"Unterkante 2,5 cm nach innen umbügeln und knappkantig absteppen. So entsteht der Tunnel.",v:"vt"},
+   {p:"Unterband mit der Sicherheitsnadel durch beide Tunnel ziehen und die Dreiecke verteilen."},
+   {p:"Anprobieren: Nackenbänder im Nacken binden, Unterband am Rücken. Fertig!"}]}
+ ,{id:"schuerze",kat:"wohnen",stufe:2,cut:["1 × Schürze 72 × 88 cm, oben schräg zugeschnitten","1 × Tasche 27 × 22 cm","1 × Nackenband 65 × 6 cm","2 × Taillenband 80 × 6 cm"],name:"Latzschürze",size:"Einheitsgröße, ca. 70 × 86 cm",time:"ca. 2 Stunden",
+  material:["1 m fester Baumwollstoff oder Leinen","passendes Nähgarn","Stecknadeln, Lineal, Kreide"],
+  need:["vg","v4","v7"],
+  steps:[
+   {p:"Stoff waschen, trocknen und glatt bügeln."},
+   {p:"Schürze: Rechteck 72 × 88 cm. Oben in der Mitte 30 cm stehen lassen und an beiden Seiten ein Stück von 21 cm Breite und 30 cm Höhe schräg abschneiden. Dazu eine Tasche 27 × 22 cm, ein Nackenband 65 × 6 cm und zwei Taillenbänder 80 × 6 cm zuschneiden."},
+   {p:"Bänder: längs zur Mitte bügeln, noch einmal falten und knappkantig absteppen. Ein Ende jeweils nach innen einschlagen und mitnähen.",v:"v7"},
+   {p:"Alle Kanten der Schürze doppelt umbügeln (erst 1 cm, dann noch einmal 1 cm), zuerst die Schrägen, dann Seiten, oben und unten. Knappkantig absteppen.",o:"Alle Kanten der Schürze mit der Overlock versäubern, dann 1 cm umbügeln und knappkantig absteppen.",v:"v7"},
+   {p:"Tasche: Oberkante erst 1 cm, dann 2 cm umbügeln und absteppen. Die anderen drei Kanten mit Zickzackstich versäubern und 1 cm umbügeln.",o:"Tasche: alle Kanten mit der Overlock versäubern, Oberkante 2 cm und die anderen Kanten 1 cm umbügeln, Oberkante absteppen.",v:"v4"},
+   {p:"Tasche mittig etwa 15 cm unter den Schrägen feststecken und an drei Seiten knappkantig aufnähen. Oben an beiden Ecken gut verriegeln.",v:"vg"},
+   {p:"Nackenband: die offenen Enden links und rechts an die oberen Latzecken legen (Rückseite) und mit mehreren Stichen hin und her festnähen."},
+   {p:"Taillenbänder genauso an den Ecken unter den Schrägen festnähen."},
+   {p:"Alles bügeln und anprobieren. Wenn das Nackenband zu lang ist, einfach kürzen und neu annähen."}]}
+
+ ,{id:"lavendel",kat:"geschenke",stufe:1,name:"Lavendelsäckchen",size:"ca. 10 × 13 cm",time:"ca. 30 Minuten",
+  cut:["1 × Streifen 12 × 30 cm","30 cm Satinband"],
+  material:["Baumwollrest, mindestens 12 × 30 cm","getrockneter Lavendel","30 cm schmales Band","passendes Nähgarn"],
+  need:["vg","vw","v7"],
+  steps:[
+   {p:"Einen Streifen von 12 × 30 cm zuschneiden."},
+   {p:"Beide kurzen Kanten doppelt umbügeln (erst 1 cm, dann noch einmal 1 cm) und knappkantig absteppen.",v:"v7"},
+   {p:"Streifen rechts auf rechts in der Mitte falten, sodass die gesäumten Kanten oben aufeinanderliegen."},
+   {p:"Beide Seiten mit 1 cm nähen. Anfang und Ende verriegeln.",v:"vg"},
+   {p:"Nahtzugaben mit Zickzackstich versäubern.",o:"Die Seiten kannst du direkt mit der Overlock nähen und versäubern.",v:"v4"},
+   {p:"Ecken schräg abschneiden, Säckchen wenden und Ecken ausformen. Bügeln.",v:"vw"},
+   {p:"Zu zwei Dritteln mit Lavendel füllen und oben mit dem Band fest zubinden."}]}
+ ,{id:"geschenkbeutel",kat:"geschenke",stufe:1,name:"Geschenkbeutel mit Kordel",size:"ca. 20 × 25 cm",time:"ca. 45 Minuten",
+  cut:["1 × Rechteck 22 × 58 cm","70 cm Kordel oder Band"],
+  material:["25 cm Baumwollstoff","70 cm Kordel oder Band","passendes Nähgarn","Sicherheitsnadel"],
+  need:["vg","v4","v7"],
+  steps:[
+   {p:"Ein Rechteck von 22 × 58 cm zuschneiden."},
+   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern.",v:"v4"},
+   {p:"Rechts auf rechts in der Mitte falten (22 × 29 cm). Beide Seiten von unten bis 5 cm unter die Oberkante nähen, verriegeln.",v:"vg"},
+   {p:"Die Nahtzugaben im offenen Stück oben auseinanderbügeln und rundherum feststeppen."},
+   {p:"Oberkante erst 1 cm, dann 3 cm nach innen umbügeln und knappkantig absteppen. Das ist der Tunnel.",v:"v7"},
+   {p:"Beutel wenden. Kordel mit der Sicherheitsnadel einmal rundherum durch den Tunnel ziehen und die Enden verknoten."}]}
+ ,{id:"tischlaeufer",kat:"wohnen",stufe:1,name:"Tischläufer",size:"40 × 140 cm",time:"ca. 1 Stunde",
+  cut:["1 × Rechteck 46 × 146 cm"],
+  material:["1,5 m Baumwolle oder Leinen","passendes Nähgarn","Stecknadeln oder Stoffklammern"],
+  need:["vg","vw","v7"],
+  steps:[
+   {p:"Stoff waschen, trocknen und glatt bügeln."},
+   {p:"Ein Rechteck von 46 × 146 cm zuschneiden. Am besten längs zum Stoff, dann reicht eine Stoffbahn."},
+   {p:"Alle vier Kanten 1,5 cm nach links umbügeln, dann noch einmal 1,5 cm. So liegt die Schnittkante innen und franst nicht."},
+   {p:"An den Ecken überschüssigen Stoff etwas zurückschneiden, damit sie nicht zu dick werden, und gut feststecken."},
+   {p:"Rundherum knappkantig absteppen. An jeder Ecke die Nadel im Stoff lassen, Füßchen hoch, Stoff drehen und weiternähen.",v:"vw"},
+   {p:"Zum Schluss alles bügeln."}]}
+ ,{id:"hotelkissen",kat:"wohnen",stufe:2,name:"Kissen mit Hotelverschluss",size:"40 × 40 cm",time:"ca. 1 Stunde",
+  cut:["1 × Vorderteil 42 × 42 cm","2 × Rückteil 42 × 30 cm"],
+  material:["50 cm Baumwollstoff","Kisseninlett 40 × 40 cm","passendes Nähgarn"],
+  need:["vg","vw","v4","v7"],
+  steps:[
+   {p:"Ein Vorderteil 42 × 42 cm und zwei Rückteile 42 × 30 cm zuschneiden."},
+   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern.",v:"v4"},
+   {p:"Bei beiden Rückteilen eine lange Kante erst 1 cm, dann 2 cm umbügeln und knappkantig absteppen.",v:"v7"},
+   {p:"Vorderteil mit der schönen Seite nach oben hinlegen. Beide Rückteile rechts auf rechts darauflegen, die gesäumten Kanten überlappen sich in der Mitte. Feststecken."},
+   {p:"Rundherum mit 1 cm nähen. Wo die Rückteile überlappen, mehrmals hin und her nähen, damit es beim Beziehen nicht aufreißt.",v:"vg"},
+   {p:"Ecken schräg abschneiden, durch den Schlitz wenden, Ecken ausformen und bügeln.",v:"vw"},
+   {p:"Inlett durch den Hotelverschluss schieben. Fertig, ganz ohne Reißverschluss!"}]}
+ ,{id:"scrunchie",kat:"geschenke",stufe:2,name:"Scrunchie",size:"Einheitsgröße",time:"ca. 30 Minuten",
+  cut:["1 × Streifen 10 × 55 cm","20 cm Gummiband, 6 bis 8 mm breit"],
+  material:["Stoffrest, z. B. Baumwolle, Viskose oder Samt","20 cm schmales Gummiband","passendes Nähgarn","Sicherheitsnadel"],
+  need:["vg","vt"],
+  steps:[
+   {p:"Einen Streifen von 10 × 55 cm und 20 cm Gummiband zuschneiden."},
+   {p:"Streifen längs rechts auf rechts falten und die lange offene Kante mit 1 cm nähen. Es entsteht ein Schlauch.",v:"vg"},
+   {p:"Schlauch mit der Sicherheitsnadel wenden, sodass die schöne Seite außen ist."},
+   {p:"Gummiband mit der Sicherheitsnadel durch den Schlauch ziehen. Das hintere Ende gut festhalten oder mit einer Nadel feststecken.",v:"vt"},
+   {p:"Gummienden 1 cm überlappen und mit Zickzackstich mehrmals fest zusammennähen."},
+   {p:"Ein Schlauchende 1 cm nach innen umschlagen, das andere Ende hineinstecken und knappkantig zunähen."}]}
+ ,{id:"einkaufstasche",kat:"taschen",stufe:2,name:"Einkaufstasche mit Boden",size:"ca. 36 × 40 × 10 cm",time:"ca. 2 Stunden",
+  cut:["2 × Rechteck 48 × 50 cm","2 × Henkel 8 × 70 cm"],
+  material:["60 cm fester Stoff (Canvas oder Baumwolle)","passendes Nähgarn","Lineal und Kreide"],
+  need:["vg","v4","v7","vb"],
+  steps:[
+   {p:"Stoff waschen, trocknen und glatt bügeln."},
+   {p:"Zwei Rechtecke von 48 × 50 cm und zwei Henkelstreifen von 8 × 70 cm zuschneiden."},
+   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern.",v:"v4"},
+   {p:"Rechtecke rechts auf rechts legen. Seiten und Boden mit 1 cm nähen, oben offen lassen.",v:"vg"},
+   {p:"Boden abnähen: Eine untere Ecke so auseinanderziehen, dass ein Dreieck entsteht und Seitennaht und Bodennaht genau aufeinanderliegen. 5 cm von der Spitze eine Linie quer anzeichnen (sie ist 10 cm lang) und darauf nähen. Bei der zweiten Ecke genauso.",v:"vb"},
+   {p:"Die Dreiecke 1 cm neben der Naht abschneiden und die Kante versäubern.",v:"v4"},
+   {p:"Henkel: Streifen längs zur Mitte bügeln, noch einmal falten und an beiden Längskanten knappkantig absteppen.",v:"v7"},
+   {p:"Oberkante erst 1 cm, dann 3 cm nach innen umbügeln. Henkelenden je 10 cm von den Seitennähten unter den Umschlag stecken."},
+   {p:"Umschlag rundherum absteppen, Henkel nach oben klappen und an der Oberkante noch einmal festnähen. Wenden und bügeln.",v:"v7"}]}
+
+ ,{id:"eule",kat:"kuscheltiere",stufe:2,name:"Eulen-Körnerkissen",size:"ca. 20 × 26 cm",time:"ca. 1 Stunde",pdf:"eule",
+  cut:["2 × Eule nach Schnittteil (PDF)"],
+  material:["30 cm Baumwollstoff (keine Kunstfaser, das Kissen wird erwärmt)","300 bis 400 g Dinkelspelz oder Kirschkerne","Trichter zum Füllen","passendes Nähgarn, etwas Stickgarn für die Augen"],
+  need:["vp","vg","vk","vh"],
+  steps:[
+   {p:"Schnitt ausdrucken, Kontrollquadrat nachmessen, Seiten zusammenkleben und das Schnittteil ausschneiden.",v:"vp"},
+   {p:"Zwei Eulen zuschneiden. Wenn du magst, jetzt Augen und Schnabel auf das Vorderteil sticken."},
+   {p:"Beide Teile rechts auf rechts legen. Rundherum mit 1 cm nähen, unten 8 cm offen lassen. An den Ohrspitzen die Nadel im Stoff lassen und drehen.",v:"vg"},
+   {p:"In die Ecke zwischen den Ohren bis knapp vor die Naht einschneiden, Kurven einknipsen und die Spitzen abschneiden.",v:"vk"},
+   {p:"Eule wenden, Ohren mit einem stumpfen Stift ausformen und bügeln."},
+   {p:"Mit dem Trichter zu etwa zwei Dritteln füllen, damit sich das Kissen gut anschmiegt."},
+   {p:"Die Öffnung mit dem Leiterstich von Hand schließen.",v:"vh"},
+   {p:"Zum Erwärmen die Hinweise des Füllmaterials beachten und das Kissen nie unbeaufsichtigt in Mikrowelle oder Ofen lassen."}]}
+ ,{id:"wal",kat:"kuscheltiere",stufe:3,name:"Kuschelwal",size:"ca. 34 cm lang",time:"ca. 2 Stunden",pdf:"wal",
+  cut:["2 × Walkörper (gegengleich, PDF)","1 × Bauch aus Kontraststoff (PDF)","4 × Flosse (2 × gegengleich, PDF)"],
+  material:["40 cm Baumwolle oder Plüsch","15 cm Kontraststoff für den Bauch","ca. 100 g waschbare Füllwatte","Stickgarn für die Augen","passendes Nähgarn"],
+  need:["vp","vk","vh"],
+  steps:[
+   {p:"Schnitt ausdrucken, Kontrollquadrat nachmessen, zusammenkleben und die Teile ausschneiden.",v:"vp"},
+   {p:"Zwei Walkörper gegengleich zuschneiden (Schnitt einmal umdrehen), einen Bauch aus Kontraststoff und vier Flossen."},
+   {p:"Flossen: Je zwei Teile rechts auf rechts legen, die Rundung nähen, die gerade Seite offen lassen. Einknipsen, wenden und bügeln.",v:"vk"},
+   {p:"Beide Walkörper rechts auf rechts legen und nur die Oberseite nähen: vom Maul über den Rücken bis um den Schwanz herum zur Unterseite des Schwanzes. An den Schwanzspitzen die Nadel im Stoff lassen und drehen."},
+   {p:"Je eine Flosse auf die Bauchkante eines Walkörpers legen, genau auf das Passzeichen „Flosse“, offene Seite an der Kante, Flosse zeigt nach innen. Feststecken."},
+   {p:"Bauch einsetzen: Die blaue Linie auf dem Walkörper zeigt, wo der Bauch angenäht wird. Passzeichen A an A (Maul) und B an B (Schwanzansatz) legen, die Flossen-Zeichen treffen sich auch. Erst eine Seite rechts auf rechts an einen Walkörper nähen, dann die andere. Bei der zweiten Seite in der Mitte 6 cm offen lassen.",v:"vk"},
+   {p:"Am Schwanzansatz bis knapp vor die Naht einschneiden und alle Kurven einknipsen.",v:"vk"},
+   {p:"Wal wenden und mit einem stumpfen Stift ausformen. Augen aufsticken. Für Babys keine Knöpfe oder Perlen verwenden."},
+   {p:"Füllwatte in kleinen Portionen gleichmäßig hineinstopfen, zuerst in den Schwanz."},
+   {p:"Öffnung mit dem Leiterstich von Hand schließen.",v:"vh"}]}
+ ,{id:"laetzchen",kat:"kinder",stufe:3,name:"Lätzchen",size:"Baby, ca. 22 × 34 cm",time:"ca. 1 Stunde",pdf:"laetzchen",
+  cut:["1 × Lätzchen aus Baumwolle (PDF)","1 × Lätzchen aus Frottee (PDF)"],
+  material:["30 × 40 cm Baumwollstoff","30 × 40 cm Frottee oder Molton","1 Druckknopf (Kam Snap) oder 3 cm Klettband","passendes Nähgarn"],
+  need:["vp","vk","v7"],
+  steps:[
+   {p:"Schnitt ausdrucken, Kontrollquadrat nachmessen, zusammenkleben und ausschneiden.",v:"vp"},
+   {p:"Das Lätzchen je einmal aus Baumwolle und aus Frottee zuschneiden."},
+   {p:"Beide Teile rechts auf rechts legen und feststecken."},
+   {p:"Rundherum mit 1 cm nähen, unten 8 cm offen lassen. In den Kurven langsam nähen und öfter das Füßchen anheben und den Stoff drehen.",v:"vk"},
+   {p:"Nahtzugabe in allen Kurven etwa jeden Zentimeter einknipsen, ohne die Naht zu treffen.",v:"vk"},
+   {p:"Lätzchen wenden, Kurven ausformen und bügeln. An der Öffnung die Zugaben nach innen schlagen."},
+   {p:"Rundherum knappkantig absteppen. Damit ist auch die Öffnung geschlossen.",v:"v7"},
+   {p:"Druckknopf an den Bandenden anbringen oder Klettband aufnähen. Den Verschluss regelmäßig auf festen Sitz prüfen."}]}
+ ,{id:"utensilo",kat:"taschen",stufe:2,name:"Utensilo",size:"ca. 20 × 10 × 16 cm",time:"ca. 1,5 Stunden",
+  cut:["2 × Außen 32 × 26 cm","2 × Futter 32 × 26 cm","2 × Bügelvlies 30 × 24 cm"],
+  material:["30 cm Außenstoff","30 cm Futterstoff","Volumen- oder festes Bügelvlies","passendes Nähgarn"],
+  need:["vg","vb","v7"],
+  steps:[
+   {p:"Alle Teile zuschneiden. Das Vlies mittig auf die linke Seite der Außenteile bügeln, ringsum bleibt 1 cm frei."},
+   {p:"Außenteile rechts auf rechts legen, Seiten und Boden mit 1 cm nähen.",v:"vg"},
+   {p:"Futterteile genauso nähen, aber im Boden 8 cm offen lassen (Wendeöffnung)."},
+   {p:"Bei Außen und Futter beide Ecken abnähen: Dreieck legen, 5 cm von der Spitze eine 10 cm lange Linie nähen, Rest abschneiden.",v:"vb"},
+   {p:"Außenteil auf rechts wenden und in das Futter stecken (das bleibt links). Die Oberkanten liegen bündig, die Seitennähte aufeinander."},
+   {p:"Oberkante rundherum mit 1 cm nähen."},
+   {p:"Alles durch die Öffnung im Futter wenden. Öffnung knappkantig zunähen und das Futter hineinschieben."},
+   {p:"Oberkante knappkantig absteppen und den Rand etwa 4 cm nach außen umkrempeln.",v:"v7"}]}
+ ,{id:"kosmetik",kat:"taschen",stufe:4,name:"Kosmetiktasche mit Reißverschluss",size:"ca. 23 × 16 cm",time:"ca. 1,5 Stunden",
+  cut:["2 × Außen 25 × 18 cm","2 × Futter 25 × 18 cm","1 × Reißverschluss 25 cm"],
+  material:["25 cm fester Baumwollstoff","25 cm Futterstoff","1 Reißverschluss 25 cm (nicht teilbar)","Reißverschlussfuß","passendes Nähgarn"],
+  need:["vr","vg","v7"],
+  steps:[
+   {p:"Alle Teile zuschneiden."},
+   {p:"Ein Außenteil mit der schönen Seite nach oben hinlegen. Reißverschluss mit der schönen Seite nach unten bündig an die Oberkante legen, ein Futterteil mit der schönen Seite nach unten darauf. Feststecken."},
+   {p:"Mit dem Reißverschlussfuß nähen. Wenn der Schieber im Weg ist: Nadel im Stoff lassen, Füßchen hoch, Schieber vorbeischieben.",v:"vr"},
+   {p:"Außen und Futter umklappen, bügeln und knappkantig neben dem Reißverschluss absteppen.",v:"v7"},
+   {p:"Die andere Seite des Reißverschlusses genauso mit dem zweiten Außen- und Futterteil nähen."},
+   {p:"Reißverschluss zur Hälfte öffnen! Sonst kannst du die Tasche später nicht wenden."},
+   {p:"Außenteile rechts auf rechts legen und Futterteile rechts auf rechts. Die Zähne des Reißverschlusses zeigen zum Futter."},
+   {p:"Rundherum mit 1 cm nähen, im Futterboden 10 cm offen lassen. Über die Reißverschlussenden langsam nähen.",v:"vg"},
+   {p:"Ecken abschneiden, durch Öffnung und Reißverschluss wenden. Öffnung knappkantig zunähen, Futter hineinschieben und bügeln."}]}
+];
+
+/* ===== Hilfen ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem("nahtklar."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){try{localStorage.setItem("nahtklar."+k,JSON.stringify(v))}catch(e){}}};
+const state = {kat:"alle",ol:store.get("ol",null),masse:store.get("masse",{}),done:store.get("done",{}),cur:store.get("cur","kissen")};
+const fmt = n => (Math.round(n*2)/2).toLocaleString(LANG)+" cm";
+
+const ICONS = {
+ start:'<path d="M3 11 12 4l9 7v9H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ schnitte:'<path d="M5 3h10l4 4v14H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/>',
+ masse:'<rect x="2" y="8" width="20" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4" stroke="currentColor" stroke-width="2"/>',
+ nachmass:'<circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 16 18 3M16 16 6 3" stroke="currentColor" stroke-width="2"/>',
+ wissen:'<rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z" fill="currentColor"/>',
+ ausstattung:'<path d="M14 4l6 6-9 9-4 1 1-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 4l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ anleitung:'<path d="M5 6h2M5 12h2M5 18h2M10 6h9M10 12h9M10 18h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+};
+const TABS = Object.keys(t.tabs);
+
+function shape(id){
+ const st='fill="var(--card)" stroke="var(--deep)" stroke-width="2"';
+ const d='fill="none" stroke="var(--rose)" stroke-width="1.5" stroke-dasharray="4 3"';
+ if(id==="kissen") return `<svg viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="100" rx="4" ${st}/><rect x="18" y="18" width="84" height="84" ${d}/></svg>`;
+ if(id==="jute") return `<svg viewBox="0 0 120 140"><rect x="10" y="40" width="100" height="95" rx="4" ${st}/><path d="M10 52h100" ${d}/><path d="M32 42 V14 Q60 -4 88 14 V42" fill="none" stroke="var(--deep)" stroke-width="5"/></svg>`;
+ if(PIECES[id]) return PIECES[id];
+ if(id==="utensilo") return `<svg viewBox="0 0 130 120"><path d="M15 30h100l-6 82H21z" ${st}/><path d="M12 22h106v18H12z" fill="var(--s3)" stroke="var(--deep)" stroke-width="2"/><path d="M21 100h88" ${d}/></svg>`;
+ if(id==="kosmetik") return `<svg viewBox="0 0 140 100"><rect x="10" y="20" width="120" height="70" rx="10" ${st}/><path d="M18 30h104" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 2"/><rect x="100" y="24" width="10" height="16" rx="2" fill="var(--rose)"/></svg>`;
+ if(id==="lavendel") return `<svg viewBox="0 0 100 130"><path d="M20 40 Q50 30 80 40 L80 120 H20z" ${st}/><path d="M28 44 Q50 52 72 44" fill="none" stroke="var(--rose)" stroke-width="3"/><path d="M50 48 l-14 -12 M50 48 l14 -12" stroke="var(--rose)" stroke-width="3"/><circle cx="40" cy="80" r="3" fill="var(--s4)"/><circle cx="58" cy="94" r="3" fill="var(--s4)"/></svg>`;
+ if(id==="geschenkbeutel") return `<svg viewBox="0 0 110 130"><rect x="15" y="15" width="80" height="105" rx="4" ${st}/><path d="M15 32h80" ${d}/><path d="M95 24 Q108 34 100 52 M100 52 l-6 8 M100 52 l6 8" fill="none" stroke="var(--rose)" stroke-width="2.5"/></svg>`;
+ if(id==="tischlaeufer") return `<svg viewBox="0 0 200 80"><rect x="6" y="14" width="188" height="52" rx="3" ${st}/><rect x="12" y="20" width="176" height="40" ${d}/></svg>`;
+ if(id==="hotelkissen") return `<svg viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="100" rx="4" ${st}/><path d="M10 52h100M10 68h100" fill="none" stroke="var(--rose)" stroke-width="2"/></svg>`;
+ if(id==="scrunchie") return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="38" fill="none" stroke="var(--s2)" stroke-width="26"/><circle cx="60" cy="60" r="38" fill="none" stroke="var(--deep)" stroke-width="2" stroke-dasharray="6 5"/></svg>`;
+ if(id==="einkaufstasche") return `<svg viewBox="0 0 130 140"><path d="M14 44h102l-8 90H22z" ${st}/><path d="M14 56h102" ${d}/><path d="M36 46 V16 Q65 -2 94 16 V46" fill="none" stroke="var(--deep)" stroke-width="5"/></svg>`;
+ if(id==="schuerze") return `<svg viewBox="0 0 120 140"><path d="M42 20h36v8l30 34v68H12V62l30-34z" ${st}/><path d="M42 20 Q60 0 78 20" fill="none" stroke="var(--rose)" stroke-width="3"/><path d="M12 64 L-2 74M108 64 L122 74" stroke="var(--rose)" stroke-width="3"/><rect x="45" y="80" width="30" height="24" ${d}/></svg>`;
+ return `<svg viewBox="0 0 160 120"><path d="M20 100 L45 25 L70 100z" ${st}/><path d="M90 100 L115 25 L140 100z" ${st}/><path d="M24 90h42M94 90h42" ${d}/><path d="M2 100h156" stroke="var(--rose)" stroke-width="3"/><path d="M45 25 Q60 0 80 6 Q100 0 115 25" fill="none" stroke="var(--rose)" stroke-width="3"/></svg>`;
+}
+const stufeTag = n => `<span class="stufe st${n}">${esc(t.stufe)} ${n} · ${esc(t.stufen[n-1].name)}</span>`;
+const vidBtn = (id,label) => `<button class="info" type="button" data-vid="${id}" aria-label="${esc(t.watch)}: ${esc(vid(id).title)}">${label||"i"}</button>`;
+
+/* ===== Ansichten ===== */
+function vStart(){
+ const hint = state.ol && state.ol!=="no" ? `<div class="note">${esc(t.olHint[state.ol])}</div>` : "";
+ return `<div class="hero"><div>
+   <h1>${esc(t.hello)}</h1><p>${esc(t.intro)}</p>${hint}
+   <div class="row"><a class="btn" href="#schnitte" data-go="kissen">${esc(t.firstStep)}</a><a class="btn ghost" href="#ausstattung">${esc(t.ausTitle)}</a></div>
+  </div>
+  <svg viewBox="0 0 420 320" role="img" aria-label="Stoff mit Schnittteil, Nahtlinie und Schere">
+   <rect x="20" y="30" width="380" height="260" rx="22" fill="var(--wood)"/>
+   <path d="M60 70h220l40 40v150H60z" fill="var(--s2)"/>
+   <path d="M280 70v40h40" fill="var(--s4)"/>
+   <rect x="80" y="90" width="170" height="150" rx="6" fill="var(--card)" stroke="var(--deep)" stroke-width="3"/>
+   <rect x="94" y="104" width="142" height="122" fill="none" stroke="var(--rose)" stroke-width="2.5" stroke-dasharray="8 6"/>
+   <text x="165" y="170" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="16" fill="var(--ink)">Kissenhülle</text>
+   <text x="165" y="190" text-anchor="middle" font-family="Nunito Sans" font-size="12" fill="var(--soft)">2 × zuschneiden</text>
+   <path d="M236 250h50" stroke="var(--rose)" stroke-width="2"/><text x="292" y="254" font-family="Nunito Sans" font-size="12" fill="var(--ink)">Nahtlinie</text>
+   <g transform="translate(300 150) rotate(-25)"><circle cx="0" cy="40" r="14" fill="none" stroke="var(--deep)" stroke-width="5"/><circle cx="34" cy="40" r="14" fill="none" stroke="var(--deep)" stroke-width="5"/><path d="M8 28 40 -40 M26 28 -6 -40" stroke="var(--soft)" stroke-width="6" stroke-linecap="round"/></g>
+   <g transform="translate(345 70)"><ellipse cx="0" cy="0" rx="22" ry="8" fill="var(--mint2)"/><rect x="-22" y="0" width="44" height="40" fill="var(--rose)"/><ellipse cx="0" cy="40" rx="22" ry="8" fill="var(--mint2)"/><path d="M-22 40 Q-60 60 -90 50" fill="none" stroke="var(--rose)" stroke-width="2"/></g>
+  </svg></div>
+  <h2>${esc(t.pathTitle)}</h2>
+  <div class="path">${t.stufen.map(s=>`<div class="st${s.n}"><b>${s.n}</b><strong>${esc(s.name)}</strong><div class="meta">${esc(s.txt)}</div></div>`).join("")}</div>
+  <p class="sample">${esc(t.sample)}</p>`;
+}
+function vSchnitte(){
+ const k=state.kat, f=x=>k==="alle"||x.kat===k;
+ return `<h2>${esc(t.schnitteTitle)}</h2><p>${esc(t.schnitteIntro)}</p>
+  <div class="seg" role="group">${Object.entries(t.kats).map(([id,n])=>`<button type="button" data-kat="${id}" aria-pressed="${id===k}">${esc(n)}</button>`).join("")}</div>
+  <div class="grid">${SCHNITTE.filter(f).map(s=>`
+  <article class="card" id="s-${s.id}">
+   <div class="thumb">${shape(s.id)}</div>${stufeTag(s.stufe)}
+   <h3>${esc(s.name)}</h3><div class="meta">${esc(t.kats[s.kat])} · ${esc(s.size)} · ${esc(t.time)} ${esc(s.time)}</div>
+   <h4>${esc(t.cut)}</h4><ul>${s.cut.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
+   <h4>${esc(t.need)}</h4>
+   <ul class="need">${s.need.map(v=>`<li>${vidBtn(v,"▶")}<span>${esc(vid(v).title)}</span></li>`).join("")}</ul>
+   <details><summary>${esc(t.material)}</summary><ul>${s.material.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></details>
+   <div class="row" style="margin-top:14px"><button class="btn" type="button" data-guide="${s.id}">${esc(t.openGuide)}</button>${s.pdf?`<a class="btn ghost" href="schnitte/${s.pdf}.pdf" target="_blank" rel="noopener">${esc(t.pdfOpen)}</a>`:`<button class="btn ghost" type="button" disabled>${esc(t.pdf)}</button>`}</div>
+  </article>`).join("")}</div>
+  <h3 style="margin-top:28px">${esc(t.soonTitle)}</h3>
+  <div class="grid">${t.soon.filter(f).map(x=>`<div class="card soon">${stufeTag(x.stufe)}<strong style="display:block">${esc(x.name)}</strong><div class="meta">${esc(t.kats[x.kat])}</div></div>`).join("")}</div>`;
+}
+function vMasse(){
+ return `<h2>${esc(t.masseTitle)}</h2><p>${esc(t.masseIntro)}</p>
+  <div class="row" style="margin-bottom:16px">${vidBtn("vm")}<span>${esc(t.howMeasure)}</span></div>
+  <div class="grid">${t.masse.map(m=>`<div class="field card">
+   <label for="m-${m.id}">${esc(m.l)}</label>
+   <div class="unit"><input id="m-${m.id}" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(state.masse[m.id]??"")}"><span>cm</span></div>
+   <div class="meta">${esc(m.hint)}</div></div>`).join("")}</div>
+  <p class="meta" id="savedNote" style="margin-top:12px"></p>`;
+}
+function vNach(){
+ const br = +state.masse.brust;
+ let body;
+ if(!(br>0)) body = `<div class="note">${esc(t.nachMissing)}</div><a class="btn" href="#masse">${esc(t.toMasse)}</a>`;
+ else {
+  const b = br/4 + 3, h = br/4 + 4.5, band = br + 80, fab = 2*h + 20;
+  body = `<h3>${esc(t.nachPreview)}</h3>
+  <div class="card dims"><svg viewBox="0 0 520 300" role="img" aria-label="${esc(t.piece)} ${esc(fmt(b))} × ${esc(fmt(h))}">
+   <path d="M120 240 L260 40 L400 240z" fill="var(--s2)" stroke="var(--deep)" stroke-width="3"/>
+   <path d="M128 212h264" stroke="var(--rose)" stroke-width="2" stroke-dasharray="7 5"/><text x="260" y="232" text-anchor="middle" font-size="13" fill="var(--ink)">Tunnel</text>
+   <text x="260" y="160" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="18" fill="var(--ink)">${esc(t.piece)}</text>
+   <text x="260" y="182" text-anchor="middle" font-size="13" fill="var(--soft)">${esc(t.pieceCount)}</text>
+   <path d="M120 268h280M120 260v16M400 260v16" stroke="var(--ink)" stroke-width="1.5"/><text x="260" y="292" text-anchor="middle" font-weight="700" font-size="15" fill="var(--ink)">${esc(t.width)} ${esc(fmt(b))}</text>
+   <path d="M440 40v200M432 40h16M432 240h16" stroke="var(--ink)" stroke-width="1.5"/><text x="470" y="140" text-anchor="middle" font-weight="700" font-size="15" fill="var(--ink)" transform="rotate(-90 470 140)">${esc(t.height)} ${esc(fmt(h))}</text>
+  </svg>
+  <p class="meta">${esc(t.incl)}</p>
+  <div class="row"><span><strong>${esc(t.band)}:</strong> ${esc(fmt(band))} × 6 cm</span><span><strong>${esc(t.neck)}:</strong> 2 × 50 cm × 5 cm</span><span><strong>${esc(t.fabric)}:</strong> ${esc(fmt(fab))} (140 cm breit)</span></div></div>
+  <div class="note">${esc(t.nachDraft)}</div>`;
+ }
+ return `<h2>${esc(t.nachTitle)}</h2><p>${esc(t.nachIntro)}</p>${body}<p class="meta" style="margin-top:16px">${esc(t.later)}</p>`;
+}
+function vWissen(){
+ return `<h2>${esc(t.wissenTitle)}</h2><p>${esc(t.wissenIntro)}</p>${t.stufen.map(s=>{
+  const vs = VIDEOS.filter(v=>v.stufe===s.n);
+  return `<h3 style="margin-top:24px">${stufeTag(s.n)}</h3>${vs.length?`<div class="grid">${vs.map(v=>`
+   <div class="card vid"><button class="play" type="button" data-vid="${v.id}" aria-label="${esc(t.watch)}: ${esc(v.title)}"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="var(--ink)"/></svg></button>
+   <div><strong>${esc(v.title)}</strong><div class="meta">${v.teil?`Teil ${v.teil} · ${esc(t.videoFrom)} ${esc(v.date)}`:esc(t.videoSoon)}</div></div></div>`).join("")}</div>`:`<p class="meta">${esc(t.comingStufe)}</p>`}`}).join("")}`;
+}
+function vAnleitung(){
+ const s = SCHNITTE.find(x=>x.id===state.cur)||SCHNITTE[0];
+ const done = state.done[s.id]||[];
+ const ol = state.ol==="yes";
+ const n = done.filter(Boolean).length;
+ return `<h2>${esc(t.anlTitle)}</h2><p>${esc(t.anlIntro)}</p>
+  <div class="seg" role="group">${SCHNITTE.map(x=>`<button type="button" data-cur="${x.id}" aria-pressed="${x.id===s.id}">${esc(x.name)}</button>`).join("")}</div>
+  <div class="row" style="margin-bottom:10px">${stufeTag(s.stufe)}<span class="stufe" style="background:var(--mint)">${esc(t.variant)}: ${esc(t.ol[state.ol||"no"])}</span></div>
+  ${state.ol==="yes"?`<div class="note">${esc(t.olHint.yes)}</div>`:""}
+  <p><strong>${n} / ${s.steps.length}</strong> ${esc(t.progress)}</p>
+  <ol class="steps">${s.steps.map((st,i)=>`<li class="${done[i]?"done":""}">
+   <input type="checkbox" id="st-${s.id}-${i}" data-step="${i}" ${done[i]?"checked":""} aria-label="Schritt ${i+1}">
+   <p style="margin:0"><strong>${i+1}.</strong> ${esc(ol&&st.o?st.o:st.p)}</p>
+   ${st.v?vidBtn(st.v,"▶"):"<span></span>"}</li>`).join("")}</ol>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" id="resetSteps">${esc(t.reset)}</button></div>
+  <div class="note">${esc(t.draft)}</div>`;
+}
+function vAus(){
+ const k=["✕","○","✓"];
+ const li=a=>a.map(([n,d])=>`<li><strong>${esc(n)}</strong><div class="meta">${esc(d)}</div></li>`).join("");
+ return `<h2>${esc(t.ausTitle)}</h2><p>${esc(t.ausIntro)}</p>
+  <div class="card" style="margin-bottom:20px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(t.cmpTitle)}</h3>${vidBtn("v1","▶")}</div>
+   <div class="scroll"><table class="cmp"><thead><tr><th></th><th>${esc(t.cmpNm)}</th><th>${esc(t.cmpOl)}</th></tr></thead><tbody>${t.cmp.map(([n,a,b])=>`<tr><td>${esc(n)}</td><td class="c${a}">${k[a]}</td><td class="c${b}">${k[b]}</td></tr>`).join("")}</tbody></table></div>
+   <p class="meta">✓ ${esc(t.cmpKey[2])} · ○ ${esc(t.cmpKey[1])} · ✕ ${esc(t.cmpKey[0])}</p>
+   <p style="margin:0">${esc(t.cmpWhy)}</p></div>
+  <div class="grid"><div class="card"><h3>${esc(t.ausMust)}</h3><ul class="tools">${li(t.must)}</ul></div>
+  <div class="card"><h3>${esc(t.ausOpt)}</h3><ul class="tools">${li(t.opt)}</ul></div></div>`;
+}
+const VIEWS = {start:vStart,ausstattung:vAus,schnitte:vSchnitte,masse:vMasse,nachmass:vNach,wissen:vWissen,anleitung:vAnleitung};
+
+/* ===== Navigation über #reiter ===== */
+function render(){
+ const cur = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "start";
+ $("nav").innerHTML = TABS.map(k=>`<a href="#${k}" ${k===cur?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span class="lg">${esc(innerWidth<=760?t.tabsShort[k]:t.tabs[k])}</span></a>`).join("");
+ const legal = ["impressum","datenschutz"].includes(location.hash.slice(1)) ? location.hash.slice(1) : null;
+ TABS.forEach(k=>{const el=$("v-"+k); el.hidden = legal || k!==cur; if(!legal && k===cur) el.innerHTML = VIEWS[k]();});
+ $("v-impressum").hidden = legal!=="impressum"; $("v-datenschutz").hidden = legal!=="datenschutz";
+ $("tagline").textContent = t.tagline;
+ $("olChip").textContent = t.ol[state.ol||"no"];
+}
+addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+let lastW = innerWidth; addEventListener("resize",()=>{if((lastW<=760)!==(innerWidth<=760)){lastW=innerWidth;render()}});
+
+/* ===== Klicks ===== */
+document.addEventListener("click",e=>{
+ const b = e.target.closest("[data-kat],[data-vid],[data-guide],[data-cur],[data-ol],#olChip,#vidClose,#resetSteps");
+ if(!b) return;
+ if(b.dataset.kat){state.kat=b.dataset.kat;render();}
+ else if(b.dataset.vid){const v=vid(b.dataset.vid);$("vidTitle").textContent=v.title;$("vidMeta").textContent=v.teil?`Teil ${v.teil} · ${t.videoFrom} ${v.date}`:t.videoSoon;$("vidScreen").textContent=t.videoPlaceholder;$("vidDlg").hidden=false;$("vidClose").focus();}
+ else if(b.dataset.guide){state.cur=b.dataset.guide;store.set("cur",state.cur);location.hash="anleitung";}
+ else if(b.dataset.cur){state.cur=b.dataset.cur;store.set("cur",state.cur);render();}
+ else if(b.dataset.ol){state.ol=b.dataset.ol;store.set("ol",state.ol);$("olDlg").hidden=true;render();}
+ else if(b.id==="olChip"){$("olDlg").hidden=false;}
+ else if(b.id==="vidClose"){$("vidDlg").hidden=true;}
+ else if(b.id==="resetSteps"){state.done[state.cur]=[];store.set("done",state.done);render();}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("vidDlg").hidden=true;if(state.ol)$("olDlg").hidden=true;}});
+document.addEventListener("change",e=>{
+ const s=e.target.dataset.step; if(s===undefined) return;
+ const arr=state.done[state.cur]||(state.done[state.cur]=[]); arr[+s]=e.target.checked; store.set("done",state.done); render();
+});
+document.addEventListener("input",e=>{
+ if(!e.target.id.startsWith("m-")) return;
+ state.masse[e.target.id.slice(2)] = e.target.value; store.set("masse",state.masse);
+ $("savedNote").textContent = t.saved+" ✓";
+});
+
+render();
+if(!state.ol) $("olDlg").hidden=false;
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
+</body>
+</html>
