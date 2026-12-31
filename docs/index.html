@@ -326,7 +326,7 @@ const PIECES = {"laetzchen": "<svg viewBox=\"-20 -20 293 424\" role=\"img\" aria
 
 /* ===== Fertige Schnitte; o = Text für die Overlock-Variante ===== */
 const SCHNITTE = [
- {id:"kissen",intro:["ve","vst","vs"],kat:"wohnen",stufe:1,cut:["2 × Quadrat 42 × 42 cm"],name:"Kissenhülle",size:"40 × 40 cm",time:"ca. 1 Stunde",
+ {id:"kissen",pdf:"kissen",intro:["ve","vst","vs"],kat:"wohnen",stufe:1,cut:["2 × Quadrat 42 × 42 cm"],name:"Kissenhülle",size:"40 × 40 cm",time:"ca. 1 Stunde",
   material:["50 cm Baumwollstoff (Webware)","passendes Nähgarn","Kisseninlett 40 × 40 cm","Stecknadeln, Schere, Maßband"],
   need:["vg","vw","v4"],
   steps:[
@@ -338,8 +338,8 @@ const SCHNITTE = [
    {p:"Ecken schräg abschneiden, ohne die Naht zu treffen.",v:"vw"},
    {p:"Hülle durch die Öffnung wenden, Ecken vorsichtig ausformen und bügeln."},
    {p:"Inlett hineinschieben und die Öffnung knappkantig zunähen."}]},
- {id:"jute",intro:["ve","vst","vs"],kat:"taschen",stufe:1,cut:["2 × Rechteck 40 × 46 cm","2 × Henkel 8 × 65 cm"],name:"Jutebeutel",size:"ca. 38 × 42 cm",time:"ca. 1,5 Stunden",
-  material:["50 cm fester Stoff (Canvas, Baumwolle oder Jute)","passendes Nähgarn","Stecknadeln oder Stoffklammern"],
+ {id:"jute",pdf:"jute",intro:["ve","vst","vs"],kat:"taschen",stufe:1,cut:["2 × Rechteck 40 × 46 cm","2 × Henkel 8 × 65 cm"],name:"Jutebeutel",size:"ca. 38 × 41 cm",time:"ca. 1,5 Stunden",
+  material:["60 cm fester Stoff (Canvas, Baumwolle oder Jute)","passendes Nähgarn","Stecknadeln oder Stoffklammern"],
   need:["vg","v4","v7"],
   steps:[
    {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vs"},
@@ -347,25 +347,25 @@ const SCHNITTE = [
    {p:"Alle Kanten mit Zickzackstich versäubern. Jute und Canvas fransen stark, also gründlich!",o:"Alle Kanten mit der Overlock versäubern. Jute und Canvas fransen stark.",v:["vst","v4"]},
    {p:"Beide Rechtecke rechts auf rechts legen. Seiten und Boden mit 1 cm nähen, oben offen lassen. Anfang und Ende verriegeln.",v:["vst","vg"]},
    {p:"Henkel: Streifen längs zur Mitte bügeln, dann noch einmal zusammenfalten (jetzt 2 cm breit). An beiden Längskanten knappkantig absteppen.",v:"v7"},
-   {p:"Oberkante erst 1 cm, dann 3 cm nach innen umbügeln."},
+   {p:"Oberkante erst 1 cm, dann 3 cm auf die linke Stoffseite umbügeln (das ist die Seite, die gerade außen liegt)."},
    {p:"Henkelenden je 10 cm von den Seitennähten unter den Umschlag stecken, Henkel zeigen nach unten."},
    {p:"Umschlag rundherum knappkantig absteppen. Henkel nach oben klappen und an der Oberkante noch einmal festnähen.",v:"v7"},
    {p:"Beutel wenden, Ecken ausformen und bügeln."}]},
- {id:"neck",intro:["vst","vs"],kat:"kleidung",stufe:2,cut:["4 × Dreieck (Maße unter Schnitt nach Maß)","1 × Unterband","2 × Nackenband 50 × 5 cm"],name:"Neckholder-Top zum Binden",size:"nach deinen Maßen",time:"ca. 2 Stunden",
+ {id:"neck",pdf:"neck",intro:["vst","vs"],kat:"kleidung",stufe:2,cut:["4 × Dreieck (Maße unter Schnitt nach Maß)","2 × Unterband-Streifen (Maße unter Schnitt nach Maß)","2 × Nackenband 50 × 5 cm"],name:"Neckholder-Top zum Binden",size:"nach deinen Maßen",time:"ca. 2 Stunden",
   material:["ca. 60 cm leichter Baumwollstoff (Webware)","passendes Nähgarn","Sicherheitsnadel"],
   need:["vm","vw","v7","vt"],
   steps:[
    {p:"Brustumfang unter „Meine Maße“ eintragen. Unter „Schnitt nach Maß“ siehst du deine Zuschnittmaße.",v:"vm"},
-   {p:"Vier gleiche Dreiecke, ein Unterband und zwei Nackenbänder nach deinen Maßen zuschneiden."},
+   {p:"Vier gleiche Dreiecke, zwei Unterband-Streifen und zwei Nackenbänder nach deinen Maßen zuschneiden. Die beiden Unterband-Streifen an einer kurzen Seite rechts auf rechts zusammennähen, so wird das Band lang genug."},
    {p:"Bänder: längs zur Mitte bügeln, noch einmal falten und knappkantig absteppen. Die Enden nach innen einschlagen und mitnähen.",v:"v7"},
    {p:"Ein Nackenband an die Spitze eines Dreiecks legen (Band zeigt nach innen). Ein zweites Dreieck rechts auf rechts darauflegen. Beim zweiten Dreieckspaar genauso."},
-   {p:"Bei jedem Paar die beiden schrägen Seiten mit 1 cm nähen, die Unterkante bleibt offen. Spitze knapp abschneiden.",v:"vw"},
+   {p:"Bei jedem Paar die beiden schrägen Seiten mit 1 cm nähen, die Unterkante bleibt offen. An der Spitze einmal quer über das Nackenband nähen, damit es fest sitzt. Spitze knapp abschneiden.",v:"vw"},
    {p:"Dreiecke wenden, Spitze ausformen und bügeln."},
    {p:"Unterkanten beider Lagen zusammen mit Zickzackstich versäubern.",o:"Unterkanten beider Lagen zusammen mit der Overlock versäubern.",v:["vst","v4"]},
    {p:"Unterkante 2,5 cm nach innen umbügeln und knappkantig absteppen. So entsteht der Tunnel.",v:"vt"},
    {p:"Unterband mit der Sicherheitsnadel durch beide Tunnel ziehen und die Dreiecke verteilen."},
    {p:"Anprobieren: Nackenbänder im Nacken binden, Unterband am Rücken. Fertig!"}]}
- ,{id:"schuerze",intro:["vst","vs"],kat:"wohnen",stufe:2,cut:["1 × Schürze 72 × 88 cm, oben schräg zugeschnitten","1 × Tasche 27 × 22 cm","1 × Nackenband 65 × 6 cm","2 × Taillenband 80 × 6 cm"],name:"Latzschürze",size:"Einheitsgröße, ca. 70 × 86 cm",time:"ca. 2 Stunden",
+ ,{id:"schuerze",pdf:"schuerze",intro:["vst","vs"],kat:"wohnen",stufe:2,cut:["1 × Schürze 72 × 88 cm, oben schräg zugeschnitten","1 × Tasche 27 × 22 cm","1 × Nackenband 65 × 6 cm","2 × Taillenband 80 × 6 cm"],name:"Latzschürze",size:"ca. 68 × 84 cm",time:"ca. 2 Stunden",
   material:["1 m fester Baumwollstoff oder Leinen","passendes Nähgarn","Stecknadeln, Lineal, Kreide"],
   need:["vg","v4","v7"],
   steps:[
@@ -379,7 +379,7 @@ const SCHNITTE = [
    {p:"Taillenbänder genauso an den Ecken unter den Schrägen festnähen."},
    {p:"Alles bügeln und anprobieren. Wenn das Nackenband zu lang ist, einfach kürzen und neu annähen."}]}
 
- ,{id:"lavendel",intro:["ve","vst","vs"],kat:"geschenke",stufe:1,name:"Lavendelsäckchen",size:"ca. 10 × 13 cm",time:"ca. 30 Minuten",
+ ,{id:"lavendel",pdf:"lavendel",intro:["ve","vst","vs"],kat:"geschenke",stufe:1,name:"Lavendelsäckchen",size:"ca. 10 × 13 cm",time:"ca. 30 Minuten",
   cut:["1 × Streifen 12 × 30 cm","30 cm Satinband"],
   material:["Baumwollrest, mindestens 12 × 30 cm","getrockneter Lavendel","30 cm schmales Band","passendes Nähgarn"],
   need:["vg","vw","v7"],
@@ -391,7 +391,7 @@ const SCHNITTE = [
    {p:"Nahtzugaben mit Zickzackstich versäubern.",o:"Die Seiten kannst du direkt mit der Overlock nähen und versäubern.",v:["vst","v4"]},
    {p:"Ecken schräg abschneiden, Säckchen wenden und Ecken ausformen. Bügeln.",v:"vw"},
    {p:"Zu zwei Dritteln mit Lavendel füllen und oben mit dem Band fest zubinden."}]}
- ,{id:"geschenkbeutel",intro:["ve","vst","vs"],kat:"geschenke",stufe:1,name:"Geschenkbeutel mit Kordel",size:"ca. 20 × 25 cm",time:"ca. 45 Minuten",
+ ,{id:"geschenkbeutel",pdf:"geschenkbeutel",intro:["ve","vst","vs"],kat:"geschenke",stufe:1,name:"Geschenkbeutel mit Kordel",size:"ca. 20 × 25 cm",time:"ca. 45 Minuten",
   cut:["1 × Rechteck 22 × 58 cm","70 cm Kordel oder Band"],
   material:["25 cm Baumwollstoff","70 cm Kordel oder Band","passendes Nähgarn","Sicherheitsnadel"],
   need:["vg","v4","v7"],
@@ -400,9 +400,9 @@ const SCHNITTE = [
    {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern.",v:["vst","v4"]},
    {p:"Rechts auf rechts in der Mitte falten (22 × 29 cm). Beide Seiten von unten bis 5 cm unter die Oberkante nähen, verriegeln.",v:["vst","vg"]},
    {p:"Die Nahtzugaben im offenen Stück oben auseinanderbügeln und rundherum feststeppen."},
-   {p:"Oberkante erst 1 cm, dann 3 cm nach innen umbügeln und knappkantig absteppen. Das ist der Tunnel.",v:"v7"},
+   {p:"Oberkante erst 1 cm, dann 3 cm auf die linke Stoffseite umbügeln (das ist die Seite, die gerade außen liegt) und knappkantig absteppen. Das ist der Tunnel.",v:"v7"},
    {p:"Beutel wenden. Kordel mit der Sicherheitsnadel einmal rundherum durch den Tunnel ziehen und die Enden verknoten."}]}
- ,{id:"tischlaeufer",intro:["ve","vst","vs"],kat:"wohnen",stufe:1,name:"Tischläufer",size:"40 × 140 cm",time:"ca. 1 Stunde",
+ ,{id:"tischlaeufer",pdf:"tischlaeufer",intro:["ve","vst","vs"],kat:"wohnen",stufe:1,name:"Tischläufer",size:"40 × 140 cm",time:"ca. 1 Stunde",
   cut:["1 × Rechteck 46 × 146 cm"],
   material:["1,5 m Baumwolle oder Leinen","passendes Nähgarn","Stecknadeln oder Stoffklammern"],
   need:["vg","vw","v7"],
@@ -413,7 +413,7 @@ const SCHNITTE = [
    {p:"An den Ecken überschüssigen Stoff etwas zurückschneiden, damit sie nicht zu dick werden, und gut feststecken."},
    {p:"Rundherum knappkantig absteppen. An jeder Ecke die Nadel im Stoff lassen, Füßchen hoch, Stoff drehen und weiternähen.",v:"vw"},
    {p:"Zum Schluss alles bügeln."}]}
- ,{id:"hotelkissen",intro:["vst","vs"],kat:"wohnen",stufe:2,name:"Kissen mit Hotelverschluss",size:"40 × 40 cm",time:"ca. 1 Stunde",
+ ,{id:"hotelkissen",pdf:"hotelkissen",intro:["vst","vs"],kat:"wohnen",stufe:2,name:"Kissen mit Hotelverschluss",size:"40 × 40 cm",time:"ca. 1 Stunde",
   cut:["1 × Vorderteil 42 × 42 cm","2 × Rückteil 42 × 30 cm"],
   material:["50 cm Baumwollstoff","Kisseninlett 40 × 40 cm","passendes Nähgarn"],
   need:["vg","vw","v4","v7"],
@@ -425,7 +425,7 @@ const SCHNITTE = [
    {p:"Rundherum mit 1 cm nähen. Wo die Rückteile überlappen, mehrmals hin und her nähen, damit es beim Beziehen nicht aufreißt.",v:["vst","vg"]},
    {p:"Ecken schräg abschneiden, durch den Schlitz wenden, Ecken ausformen und bügeln.",v:"vw"},
    {p:"Inlett durch den Hotelverschluss schieben. Fertig, ganz ohne Reißverschluss!"}]}
- ,{id:"scrunchie",intro:["vst","vs"],kat:"geschenke",stufe:2,name:"Scrunchie",size:"Einheitsgröße",time:"ca. 30 Minuten",
+ ,{id:"scrunchie",pdf:"scrunchie",intro:["vst","vs"],kat:"geschenke",stufe:2,name:"Scrunchie",size:"Einheitsgröße",time:"ca. 30 Minuten",
   cut:["1 × Streifen 10 × 55 cm","20 cm Gummiband, 6 bis 8 mm breit"],
   material:["Stoffrest, z. B. Baumwolle, Viskose oder Samt","20 cm schmales Gummiband","passendes Nähgarn","Sicherheitsnadel"],
   need:["vg","vt"],
@@ -436,9 +436,9 @@ const SCHNITTE = [
    {p:"Gummiband mit der Sicherheitsnadel durch den Schlauch ziehen. Das hintere Ende gut festhalten oder mit einer Nadel feststecken.",v:"vt"},
    {p:"Gummienden 1 cm überlappen und mit Zickzackstich mehrmals fest zusammennähen."},
    {p:"Ein Schlauchende 1 cm nach innen umschlagen, das andere Ende hineinstecken und knappkantig zunähen."}]}
- ,{id:"einkaufstasche",intro:["vst","vs"],kat:"taschen",stufe:2,name:"Einkaufstasche mit Boden",size:"ca. 36 × 40 × 10 cm",time:"ca. 2 Stunden",
+ ,{id:"einkaufstasche",pdf:"einkaufstasche",intro:["vst","vs"],kat:"taschen",stufe:2,name:"Einkaufstasche mit Boden",size:"ca. 36 × 40 × 10 cm",time:"ca. 2 Stunden",
   cut:["2 × Rechteck 48 × 50 cm","2 × Henkel 8 × 70 cm"],
-  material:["60 cm fester Stoff (Canvas oder Baumwolle)","passendes Nähgarn","Lineal und Kreide"],
+  material:["70 cm fester Stoff (Canvas oder Baumwolle)","passendes Nähgarn","Lineal und Kreide"],
   need:["vg","v4","v7","vb"],
   steps:[
    {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vs"},
@@ -448,7 +448,7 @@ const SCHNITTE = [
    {p:"Boden abnähen: Eine untere Ecke so auseinanderziehen, dass ein Dreieck entsteht und Seitennaht und Bodennaht genau aufeinanderliegen. 5 cm von der Spitze eine Linie quer anzeichnen (sie ist 10 cm lang) und darauf nähen. Bei der zweiten Ecke genauso.",v:"vb"},
    {p:"Die Dreiecke 1 cm neben der Naht abschneiden und die Kante versäubern.",v:"v4"},
    {p:"Henkel: Streifen längs zur Mitte bügeln, noch einmal falten und an beiden Längskanten knappkantig absteppen.",v:"v7"},
-   {p:"Oberkante erst 1 cm, dann 3 cm nach innen umbügeln. Henkelenden je 10 cm von den Seitennähten unter den Umschlag stecken."},
+   {p:"Oberkante erst 1 cm, dann 3 cm auf die linke Stoffseite umbügeln (das ist die Seite, die gerade außen liegt). Henkelenden je 10 cm von den Seitennähten unter den Umschlag stecken."},
    {p:"Umschlag rundherum absteppen, Henkel nach oben klappen und an der Oberkante noch einmal festnähen. Wenden und bügeln.",v:"v7"}]}
 
  ,{id:"eule",intro:["vst","vs"],kat:"kuscheltiere",stufe:2,name:"Eulen-Körnerkissen",size:"ca. 20 × 26 cm",time:"ca. 1 Stunde",pdf:"eule",
@@ -492,7 +492,7 @@ const SCHNITTE = [
    {p:"Lätzchen wenden, Kurven ausformen und bügeln. An der Öffnung die Zugaben nach innen schlagen."},
    {p:"Rundherum knappkantig absteppen. Damit ist auch die Öffnung geschlossen.",v:"v7"},
    {p:"Druckknopf an den Bandenden anbringen oder Klettband aufnähen. Den Verschluss regelmäßig auf festen Sitz prüfen."}]}
- ,{id:"utensilo",intro:["vst","vs"],kat:"taschen",stufe:2,name:"Utensilo",size:"ca. 20 × 10 × 16 cm",time:"ca. 1,5 Stunden",
+ ,{id:"utensilo",pdf:"utensilo",intro:["vst","vs"],kat:"taschen",stufe:2,name:"Utensilo",size:"ca. 20 × 10 × 15 cm",time:"ca. 1,5 Stunden",
   cut:["2 × Außen 32 × 26 cm","2 × Futter 32 × 26 cm","2 × Bügelvlies 30 × 24 cm"],
   material:["30 cm Außenstoff","30 cm Futterstoff","Volumen- oder festes Bügelvlies","passendes Nähgarn"],
   need:["vg","vb","v7"],
@@ -505,7 +505,7 @@ const SCHNITTE = [
    {p:"Oberkante rundherum mit 1 cm nähen."},
    {p:"Alles durch die Öffnung im Futter wenden. Öffnung knappkantig zunähen und das Futter hineinschieben."},
    {p:"Oberkante knappkantig absteppen und den Rand etwa 4 cm nach außen umkrempeln.",v:"v7"}]}
- ,{id:"kosmetik",intro:["vst","vs"],kat:"taschen",stufe:4,name:"Kosmetiktasche mit Reißverschluss",size:"ca. 23 × 16 cm",time:"ca. 1,5 Stunden",
+ ,{id:"kosmetik",pdf:"kosmetik",intro:["vst","vs"],kat:"taschen",stufe:4,name:"Kosmetiktasche mit Reißverschluss",size:"ca. 23 × 16 cm",time:"ca. 1,5 Stunden",
   cut:["2 × Außen 25 × 18 cm","2 × Futter 25 × 18 cm","1 × Reißverschluss 25 cm"],
   material:["25 cm fester Baumwollstoff","25 cm Futterstoff","1 Reißverschluss 25 cm (nicht teilbar)","Reißverschlussfuß","passendes Nähgarn"],
   need:["vr","vg","v7"],
@@ -629,7 +629,7 @@ function vNach(){
    <path d="M440 40v200M432 40h16M432 240h16" stroke="var(--ink)" stroke-width="1.5"/><text x="470" y="140" text-anchor="middle" font-weight="700" font-size="15" fill="var(--ink)" transform="rotate(-90 470 140)">${esc(t.height)} ${esc(fmt(h))}</text>
   </svg>
   <p class="meta">${esc(t.incl)}</p>
-  <div class="row"><span><strong>${esc(t.band)}:</strong> ${esc(fmt(band))} × 6 cm</span><span><strong>${esc(t.neck)}:</strong> 2 × 50 cm × 5 cm</span><span><strong>${esc(t.fabric)}:</strong> ${esc(fmt(fab))} (140 cm breit)</span></div></div>`;
+  <div class="row"><span><strong>${esc(t.band)}:</strong> 2 × ${esc(fmt(band/2+1))} × 6 cm (an einer kurzen Seite zusammennähen)</span><span><strong>${esc(t.neck)}:</strong> 2 × 50 cm × 5 cm</span><span><strong>${esc(t.fabric)}:</strong> ${esc(fmt(fab))} (140 cm breit)</span></div></div>`;
  }
  return `<h2>${esc(t.nachTitle)}</h2><p>${esc(t.nachIntro)}</p>${body}<p class="meta" style="margin-top:16px">${esc(t.later)}</p>`;
 }
