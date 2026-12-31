@@ -1,11 +1,12 @@
-"""Nahtklar: Druck-PDFs für die geraden Schnitte (A4, Maßstab 1:1).
+"""Nahtklar: Druck-PDFs für alle fertigen Schnitte (A4, Maßstab 1:1).
 
 Aufruf:  python3 gen_druckschnitte.py [AUSGABEORDNER] [ID ...]   (ohne Angabe: neben das Skript, alle)
+         python3 gen_druckschnitte.py --svg wal   schreibt das Vorschaubild für PIECES in index.html
 Braucht: reportlab, shapely, svglib, fonttools, brotli.
 Schriften und Logo werden neben dem Skript gesucht (site/, docs/ oder logo/).
 Alle Längen in den Schnittteilen in mm, y zeigt nach unten. Zuschneidepläne in cm.
 """
-import io, math, pathlib, string, sys, tempfile
+import io, math, pathlib, re, string, sys, tempfile
 from fontTools.ttLib import TTFont as FT
 from reportlab.graphics import renderPDF
 from reportlab.lib.colors import HexColor
@@ -15,7 +16,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
 from svglib.svglib import svg2rlg
 
 MM = 72 / 25.4
@@ -61,7 +63,7 @@ def rechteck(w, h):
 
 
 def teil(name, zeilen, umriss, **k):
-    d = dict(name=name, zeilen=zeilen, umriss=umriss, naht=[], knick=[], marke=[], kasten=[], bruch=None, faden="v", mitte=None, text=[])
+    d = dict(name=name, zeilen=zeilen, umriss=umriss, naht=[], knick=[], marke=[], kasten=[], bruch=None, faden="v", mitte=None, text=[], blau=[], kreis=[])
     d.update(k)
     return d
 
@@ -101,6 +103,106 @@ def schuerze_haelfte():
 
 
 NZ = "1 cm Nahtzugabe ist drin"
+
+
+# ---- Gebogene Teile: Umriss = Nahtlinie als SVG-Pfad in mm, Schnittlinie = 1 cm außen herum
+def pfad(d, n=24):
+    toks = re.findall(r"[MLCQZ]|-?\d+(?:\.\d+)?", d); pts, i, cmd = [], 0, None
+    while i < len(toks):
+        if toks[i] in "MLCQZ": cmd = toks[i]; i += 1
+        if cmd == "Z": break
+        k = {"M": 1, "L": 1, "Q": 2, "C": 3}[cmd]
+        q = [(float(toks[i + 2 * j]), float(toks[i + 2 * j + 1])) for j in range(k)]; i += 2 * k
+        if k == 1: pts.append(q[0]); continue
+        a = [pts[-1]] + q
+        for t in (j / n for j in range(1, n + 1)):
+            pts.append(tuple(sum(math.comb(k, m) * (1 - t) ** (k - m) * t ** m * a[m][c] for m in range(k + 1)) for c in (0, 1)))
+    return pts
+
+
+def schieb(pts, dx, dy): return [(x + dx, y + dy) for x, y in pts]
+
+
+def zugabe(naht, rund=True):
+    return list(Polygon(naht).buffer(10, join_style=1 if rund else 2, mitre_limit=3).exterior.coords)
+
+
+def bei(linie, anteil):
+    p = LineString(linie).interpolate(anteil, normalized=True); return p.x, p.y
+
+
+def zeichen(naht, punkt, rund=True):
+    """Passzeichen senkrecht zur Naht, von der Schnittkante bis 4 mm hinter die Naht: (Start, Richtung nach innen, Länge)."""
+    form = Polygon(naht); schnitt = Polygon(zugabe(naht, rund)); px, py = punkt; mess = []
+    for g in range(0, 360, 3):
+        c, d = math.cos(math.radians(g)), math.sin(math.radians(g)); q = Point(px + 8 * c, py + 8 * d)
+        if not form.contains(q): mess.append((form.exterior.distance(q), c, d))
+    m = max(mess)[0]; vx, vy = (sum(k[i] for k in mess if k[0] > m - .15) for i in (1, 2)); n = math.hypot(vx, vy); vx, vy = vx / n, vy / n
+    strahl = LineString([(px + .5 * vx, py + .5 * vy), (px + 60 * vx, py + 60 * vy)]).intersection(schnitt.exterior)
+    t = Point(px, py).distance(strahl)
+    return (px + t * vx, py + t * vy), (-vx, -vy), t + 4
+
+
+def daneben(z, abst=7):
+    """Platz für die Beschriftung, abst mm hinter dem Passzeichen."""
+    return z[0][0] + z[1][0] * (z[2] + abst), z[0][1] + z[1][1] * (z[2] + abst)
+
+
+EULE = pfad("M 20 250 C 0 200 0 120 15 60 L 20 0 L 70 40 C 90 35 110 35 130 40 L 180 0 L 185 60 C 200 120 200 200 180 250 C 140 265 60 265 20 250 Z")
+LATZ = pfad("M 25 -40 C 5 -10 0 40 0 110 L 0 240 C 0 285 40 300 110 300 C 180 300 220 285 220 240 L 220 110 C 220 40 215 -10 195 -40 Q 178 -60 158 -42 C 165 -10 170 20 160 50 C 150 85 130 90 110 90 C 90 90 70 85 60 50 C 50 20 55 -10 62 -42 Q 42 -60 25 -40 Z")
+WAL = pfad("M 0 120 C 0 40 80 0 170 10 C 230 18 260 60 270 90 C 285 70 300 30 330 20 C 325 60 310 90 290 110 C 315 125 330 150 335 175 C 300 160 280 140 265 130 C 240 170 180 190 110 185 C 40 180 0 160 0 120 Z")
+WAL_UNTEN = pfad("M 0 120 C 0 160 40 180 110 185 C 180 190 240 170 265 130")   # Bauchnaht am Körper, A bis B
+FLOSSE = pfad("M 0 0 C 28 -6 66 4 82 30 C 86 38 80 44 70 43 C 46 40 22 40 0 36 Z")  # gerade Seite = x 0
+
+
+# Bauchlinse aus dem ersten PDF, 299 × 80 mm. Jede Kante ist 313 mm lang, genau wie die Bauchnaht am Körper.
+BAUCH_O = pfad("M 0.0 40.0 L 7.5 34.8 L 14.9 30.9 L 22.4 27.5 L 29.9 24.4 L 37.4 21.5 L 44.9 18.7 L 52.3 16.2 L 59.8 13.9 L 67.3 11.7 L 74.8 9.7 L 82.2 7.9 L 89.7 6.2 L 97.2 4.8 L 104.7 3.5 L 112.1 2.5 L 119.6 1.6 L 127.1 0.9 L 134.6 0.4 L 142.0 0.1 L 149.5 0.0 L 157.0 0.1 L 164.4 0.4 L 171.9 0.9 L 179.4 1.6 L 186.9 2.5 L 194.3 3.5 L 201.8 4.8 L 209.3 6.2 L 216.8 7.9 L 224.2 9.7 L 231.7 11.7 L 239.2 13.9 L 246.7 16.2 L 254.2 18.7 L 261.6 21.5 L 269.1 24.4 L 276.6 27.5 L 284.1 30.9 L 291.5 34.8 L 299.0 40.0")
+BAUCH_U = [(x, 80 - y) for x, y in BAUCH_O]
+BAUCH = BAUCH_O + BAUCH_U[-2:0:-1]
+
+
+def teil_eule():
+    n = schieb(EULE, 5.7, 10); u = zugabe(n)
+    unten = pfad("M 180 250 C 140 265 60 265 20 250"); unten = schieb(unten, 5.7, 10)
+    l = LineString(unten).length; a, b = (zeichen(n, bei(unten, .5 + v * 40 / l)) for v in (-1, 1))
+    ecken = [zeichen(n, (x + 5.7, 50)) for x in (70, 130)]
+    mx = 105.7
+    return teil("Eule", ["2 × zuschneiden (vorne und hinten)", NZ], u, naht=[n + n[:1]], marke=[a, b], mitte=(mx, 215),
+                kreis=[(mx - 32, 108, 15), (mx + 32, 108, 15)], zart=[[(mx - 8, 128), (mx + 8, 128), (mx, 142), (mx - 8, 128)]],
+                text=[(mx, 254, "Wendeöffnung: 8 cm offen lassen", "S", 8.5, INK), (mx, 60, "Zwischen den Ohren bis knapp vor die Naht einschneiden", "S", 8.5, INK),
+                      (mx, 86, "Augen und Schnabel: Vorschlag zum Sticken", "R", 8, SOFT)],
+                kerbe=ecken)
+
+
+def teil_latz():
+    voll = schieb(LATZ, 0, 60.5); unten = LineString(voll); half = Polygon(zugabe(voll)).intersection(box(110, -20, 260, 400)); u = schieb(list(half.exterior.coords), -110, 0)
+    g = LineString(voll + voll[:1]).intersection(box(110, -20, 260, 400)); n = [schieb(list(x.coords), -110, 0) for x in getattr(g, "geoms", [g])]
+    return teil("Lätzchen", ["1 × Baumwolle und 1 × Frottee", "jeweils im Stoffbruch zuschneiden", NZ], u, naht=n, bruch=((0, 140.5), (0, 370.5)), mitte=(62, 235),
+                marke=[(lambda z: ((z[0][0] - 110, z[0][1]), z[1], z[2]))(zeichen(voll, unten.intersection(LineString([(150, 330), (150, 380)])).coords[0]))], kreis=[(66, 30, 6)],
+                text=[(66, 42, "Druckknopf", "S", 8.5, INK), (44, 336, "8 cm Wendeöffnung:", "S", 8.5, INK), (44, 341, "vom Strich bis zur Falte 4 cm", "S", 8.5, INK)])
+
+
+def teile_wal():
+    n = schieb(WAL, 10, 1.5); un = schieb(WAL_UNTEN, 10, 1.5)
+    A, B, F = (zeichen(n, bei(un, v)) for v in (0, 1, 1 / 3))
+    k = [zeichen(n, (270 + 10, 91.5)), zeichen(n, (290 + 10, 111.5))]
+    koerper = teil("Walkörper", ["2 × zuschneiden, davon 1 × gespiegelt", NZ], zugabe(n), naht=[n + n[:1]], blau=[un], marke=[A, B, F], kerbe=k,
+                   kreis=[(62, 96, 5)], mitte=(115, 78),
+                   text=[(*daneben(A), "A", "B", 13, INK), (*daneben(B), "B", "B", 13, INK), (*daneben(F), "Flosse", "B", 9.5, INK),
+                         (62, 107, "Auge", "S", 8.5, SOFT), (150, 176, "Blaue Linie: hier kommt der Bauch dran", "S", 8.5, BLUE), (258, 98, "Beide Striche und B", "S", 8, INK), (258, 102.5, "einschneiden", "S", 8, INK)])
+    dx, dy = 10, 10
+    b, o, u = (schieb(x, dx, dy) for x in (BAUCH, BAUCH_O, BAUCH_U)); l = LineString(u).length
+    A2, B2, F1, F2, W1, W2 = zeichen(b, o[0]), zeichen(b, o[-1]), zeichen(b, bei(o, 1 / 3)), zeichen(b, bei(u, 1 / 3)), zeichen(b, bei(u, .5 - 30 / l)), zeichen(b, bei(u, .5 + 30 / l))
+    bt = teil("Bauch", ["1 × Kontraststoff", NZ], zugabe(b), naht=[b + b[:1]], marke=[A2, B2, F1, F2, W1, W2], mitte=(205, 47), faden="h",
+              text=[(*daneben(A2), "A", "B", 13, INK), (*daneben(B2), "B", "B", 13, INK), (*daneben(F1, 5), "Flosse", "B", 9.5, INK), (*daneben(F2, 5), "Flosse", "B", 9.5, INK),
+                    (bei(u, .5)[0], bei(u, .5)[1] - 7, "6 cm Wendeöffnung (nur eine Seite)", "S", 8, INK)])
+    f = schieb(FLOSSE, 40, 122); m = ((30, 140), (1, 0))
+    fl = teil("Flosse", ["4 × zuschneiden, davon", "2 × gespiegelt"], zugabe(f, rund=False), naht=[f[:]], marke=[m], mitte=(80, 138), klein=True,
+              text=[(170, 128, "Gerade Seite: beim Nähen offen lassen.", "S", 8.5, INK), (170, 133.5, "Der Strich trifft auf das Zeichen „Flosse“ am Körper.", "S", 8.5, INK)])
+    return koerper, bt, fl
+
+
+W_KOERPER, W_BAUCH, W_FLOSSE = teile_wal()
 HALB, SAUM = schuerze_haelfte()
 
 SCHNITTE = {
@@ -207,6 +309,22 @@ SCHNITTE = {
     liste=[("Außen", "2 ×", "25 × 18 cm", "Schnittteil"), ("Futter", "2 ×", "25 × 18 cm", "Schnittteil"), ("Reißverschluss", "1 ×", "25 cm", "kaufen, nicht teilbar")],
     tipp="Alle vier Teile haben dieselbe Form. Schneide sie mit demselben Papierteil zu."),
 
+ "eule": dict(titel="Eulen-Körnerkissen", groesse="ca. 19 × 26 cm", stufe="Stufe 2", krumm=True, bogen=[dict(quer=True, teile=[teil_eule()])],
+    plan=dict(b=140, l=30, teile=[("Eule", 2, .9, 21.1, 28.1, "form", teil_eule()["umriss"]), ("Eule", 26, .9, 21.1, 28.1, "form", teil_eule()["umriss"])]),
+    liste=[("Eule", "2 ×", "nach Schnittteil", "ca. 21 × 28 cm mit Nahtzugabe")],
+    tipp="Nimm Baumwolle ohne Kunstfaser, denn das Kissen wird erwärmt. Lege das Papierteil zweimal nebeneinander auf den Stoff. Die Ohren zeigen beide Male nach oben."),
+
+ "laetzchen": dict(titel="Lätzchen", groesse="Baby, ca. 22 × 35 cm", stufe="Stufe 3", krumm=True, bogen=[dict(teile=[teil_latz()])],
+    plan=dict(b=30, l=40, rest="Stoffrest", name="Je ein Stoffrest aus Baumwolle und Frottee reicht", teile=[("Lätzchen", 3, 1.5, 24, 37.05, "form", zugabe(LATZ), True)]),
+    liste=[("Lätzchen", "1 ×", "nach Schnittteil", "Baumwolle, im Stoffbruch"), ("Lätzchen", "1 ×", "nach Schnittteil", "Frottee oder Molton, im Stoffbruch"), ("Druckknopf", "1 ×", "", "oder 3 cm Klettband")],
+    tipp="Stoffbruch heißt: Falte den Stoff einmal und lege die gerade Papierkante mit den Pfeilen genau an die Falte. Nach dem Schneiden klappst du ihn auf und hast das ganze Lätzchen."),
+
+ "wal": dict(titel="Kuschelwal", groesse="ca. 34 cm lang", stufe="Stufe 3", krumm=True, bogen=[dict(teile=[W_KOERPER]), dict(quer=True, teile=[W_BAUCH, W_FLOSSE])],
+    plan=dict(b=140, l=40, name="Hauptstoff (der Bauch kommt aus dem Kontraststoff)", teile=[("Körper", 2, 2, 35.5, 19.7, "form", W_KOERPER["umriss"]), ("Körper", 40, 2, 35.5, 19.7, "form", [(355 - x, y) for x, y in W_KOERPER["umriss"]])]
+        + [("Flosse", 79 + 13 * (i % 2), 2 + 9 * (i // 2), 10.5, 6.6, "form", W_FLOSSE["umriss"] if i < 2 else [(-x, y) for x, y in W_FLOSSE["umriss"]]) for i in range(4)]),
+    liste=[("Walkörper", "2 ×", "nach Schnittteil", "einmal normal, einmal gespiegelt"), ("Flosse", "4 ×", "nach Schnittteil", "zweimal normal, zweimal gespiegelt"), ("Bauch", "1 ×", "nach Schnittteil", "aus 15 cm Kontraststoff")],
+    tipp="Gespiegelt heißt: Drehe das Papierteil um, sodass die Schrift unten liegt, und schneide es noch einmal zu. So bekommst du eine linke und eine rechte Seite."),
+
  "neck": dict(titel="Neckholder-Top zum Binden", groesse="nach deinem Brustumfang", stufe="Stufe 2", neck=True,
     plan=dict(b=140, l=60, beispiel=88, teile=[("Dreieck", 2, 2, 25, 26.5, "dreieck"), ("Dreieck", 28, 2, 25, 26.5, "dreieck"), ("Dreieck", 54, 2, 25, 26.5, "dreieck"),
         ("Dreieck", 80, 2, 25, 26.5, "dreieck"), ("Unterband, Hälfte 1", 2, 31, 85, 6), ("Unterband, Hälfte 2", 2, 38, 85, 6), ("Nackenband", 88, 31, 50, 5), ("Nackenband", 88, 38, 50, 5)]),
@@ -237,6 +355,31 @@ BILD = {
 }
 
 
+def _d(pts, zu=True): return "M" + " L".join(f"{a:.1f} {b:.1f}" for a, b in pts) + ("Z" if zu else "")
+
+
+BILD["eule"] = f'<svg viewBox="-6 -6 212 274"><path d="{_d(EULE)}" fill="#ffffff" stroke="#1f6b57" stroke-width="4"/><circle cx="68" cy="98" r="17" fill="#fff0c9" stroke="#1f6b57" stroke-width="3"/><circle cx="132" cy="98" r="17" fill="#fff0c9" stroke="#1f6b57" stroke-width="3"/><circle cx="68" cy="98" r="6" fill="#16302b"/><circle cx="132" cy="98" r="6" fill="#16302b"/><path d="M91 118 L109 118 L100 134Z" fill="#d9466c"/></svg>'
+BILD["laetzchen"] = f'<svg viewBox="-6 -62 232 370"><path d="{_d(LATZ)}" fill="#ffffff" stroke="#1f6b57" stroke-width="5"/><circle cx="44" cy="-31" r="7" fill="#d9466c"/><circle cx="176" cy="-31" r="7" fill="#d9466c"/></svg>'
+BILD["wal"] = (f'<svg viewBox="-6 0 350 196"><path d="{_d(WAL)}" fill="#ffffff" stroke="#1f6b57" stroke-width="5"/><path d="{_d(WAL_UNTEN + [(180, 150), (90, 152), (20, 138)])}" fill="#fde2e8" stroke="#1f6b57" stroke-width="3"/>'
+    f'<path d="{_d([(110 + y * 1.1, 128 + x * .75) for x, y in FLOSSE])}" fill="#ffffff" stroke="#1f6b57" stroke-width="4"/><circle cx="52" cy="98" r="6" fill="#16302b"/></svg>')
+
+
+def app_bild(pid):
+    """Vorschaubild der Schnittteile für PIECES in index.html (Farben als CSS-Variablen)."""
+    g, y, br = [], 8, 0
+    for b in SCHNITTE[pid]["bogen"]:
+        for t in b["teile"]:
+            xs, ys = [p[0] for p in t["umriss"]], [p[1] for p in t["umriss"]]; dx, dy = 8 - min(xs), y - min(ys); v = lambda q: schieb(q, dx, dy)
+            g.append(f'<path d="{_d(v(t["umriss"]))}" fill="var(--card)" stroke="var(--deep)" stroke-width="2"/>')
+            for n in t["naht"]: g.append(f'<path d="{_d(v(n), False)}" fill="none" stroke="var(--rose)" stroke-width="1.5" stroke-dasharray="6 4"/>')
+            for n in t["blau"]: g.append(f'<path d="{_d(v(n), False)}" fill="none" stroke="#2f7fd1" stroke-width="4"/>')
+            for (a, c), (vx, vy), *l in t["marke"]: g.append(f'<path d="{_d(v([(a, c), (a + vx * (l or [14])[0], c + vy * (l or [14])[0])]), False)}" stroke="var(--ink)" stroke-width="2.5"/>')
+            tx = [(x, yy, z, 12) for x, yy, z, f, *_ in t["text"] if z in ("A", "B", "Flosse")] + [(*(t["mitte"]), t["name"], 14)]
+            for x, yy, z, sz in tx: g.append(f'<text x="{x + dx:.0f}" y="{yy + dy + 4:.0f}" text-anchor="middle" font-size="{sz}" font-weight="700" fill="var(--ink)">{z}</text>')
+            y += max(ys) - min(ys) + 20; br = max(br, max(xs) - min(xs))
+    return f'<svg viewBox="-20 -20 {br + 56:.0f} {y + 28:.0f}" role="img" aria-label="Schnittteile {SCHNITTE[pid]["titel"]}">' + "".join(g) + "</svg>"
+
+
 # ---------------------------------------------------------------- PDF
 class Pdf:
     def __init__(s, pid, d, ziel):
@@ -246,9 +389,10 @@ class Pdf:
         s.H = 297; s.nr = 1
         s.boegen = [Bogen(b) for b in d.get("bogen", [])]
         if d.get("neck"): s.boegen = [NeckBogen()]
-        n = 3
+        n = 3; bu = 10 if pid == "wal" else 0
         for b in s.boegen:
-            n = b.nummern(n)
+            b.buchst = bu; n = b.nummern(n)
+            bu += sum((q, k + 1) in b.nr for q, k in b.nr) + sum((q + 1, k) in b.nr for q, k in b.nr)
         s.seiten = n - 1 + (1 if d.get("ecke") else 0)
 
     # Grundfunktionen, y von oben in mm
@@ -346,6 +490,7 @@ class Pdf:
         if nutzt("naht"): leg += [("naht", "Nählinie, 1 cm vom Rand")]
         if nutzt("knick") or d.get("neck") or d.get("ecke"): leg += [("knick", "Umbügeln oder Markierung")]
         if nutzt("bruch"): leg += [("bruch", "Stoffbruch: Faltkante vom Stoff")]
+        if s.pid == "wal": leg += [("bauch", "Hier kommt der Bauch dran")]
         if s.boegen: leg += [("faden", "Fadenlauf: parallel zur Webkante")]
         s.rect(14, y - 6, 182, 16 + 7 * ((len(leg) + 1) // 2), fill=MINTL, r=4); s.t(20, y + 1, "Das bedeuten die Linien", "h", 11)
         for i, (art, txt) in enumerate(leg):
@@ -377,21 +522,25 @@ class Pdf:
             n, x, y, w, h = tl[:5]; art = tl[5] if len(tl) > 5 else None
             X, Y, W, Hh = x0 + x * k, y0 + y * k, w * k, h * k
             if art == "schuerze": pts = [(X + 21 * k, Y), (X + 51 * k, Y), (X + W, Y + 30 * k), (X + W, Y + Hh), (X, Y + Hh), (X, Y + 30 * k)]
+            elif art == "form":
+                f = tl[6]; fx, fy = min(a for a, _ in f), min(b_ for _, b_ in f); pts = [(X + (a - fx) / 10 * k, Y + (b_ - fy) / 10 * k) for a, b_ in f]
             elif art == "dreieck": pts = [(X + W / 2, Y), (X + W, Y + Hh), (X, Y + Hh)]
             else: pts = [(X, Y), (X + W, Y), (X + W, Y + Hh), (X, Y + Hh)]
             s.line(pts, DEEP, 1.1, close=True, fill=CARD)
             cx, cy = X + W / 2, Y + Hh / 2 + (Hh * .22 if art == "dreieck" else 0)
             m = next((z[2] for z in d["liste"] if z[0] == n and "×" in z[2]), f"{cm(w)} × {cm(h)} cm")
             br = {"schuerze": [(cx, Y), (cx, Y + Hh)], "v": [(cx, Y), (cx, Y + Hh)], "h": [(X, cy), (X + W, cy)]}.get(art)
+            if art == "form" and len(tl) > 7: br = [(cx, Y + 14.05 * k), (cx, Y + Hh)]
             if br: s.line(br, **STIL["bruch"])
             sz = 9.5
             hoch = Hh > W * 1.6 and W < 24
             lang, kurz = (Hh, W) if hoch else (W, Hh)
-            zeilen = [n, m] if kurz >= 11 and not (art in ("v",)) else [f"{n}: {m}"]
-            while max(tw(z, "B", sz) for z in zeilen) > lang * (.62 if art == "dreieck" else .94) and sz > 5.5: sz -= .25
+            if art == "form": zeilen = [n]; hoch = False
+            elif True: zeilen = [n, m] if kurz >= 11 and not (art in ("v",)) else [f"{n}: {m}"]
+            while max(tw(z, "B", sz) for z in zeilen) > lang * (.62 if art == "dreieck" else .6 if art == "form" else .94) and sz > 5.5: sz -= .25
             if kurz < 11: sz = min(sz, kurz * MM * .62)
             s.c.saveState(); ox = 0
-            if br and art in ("schuerze",): ox = W * .25
+            if br and art in ("schuerze", "form"): ox = W * .25
             if br and art == "v":  # Text in die linke Hälfte
                 zeilen = [n, m]; sz = min(8.5, sz + 2)
                 while max(tw(z, "B", sz) for z in zeilen) > W * .46: sz -= .25
@@ -413,7 +562,7 @@ class Pdf:
             s.c.setFont("S", 8); s.c.setFillColor(INK); s.c.drawCentredString(0, 0, "Fadenlauf"); s.c.restoreState()
             s.t(x0, y, "Linke und rechte Kante = Webkante. Gerechnet mit 140 cm breitem Stoff. Ist deiner schmaler, miss vorher nach, ob alles passt.", "R", 8.5, SOFT)
             y += 4
-        elif any(len(t) > 5 for t in pl["teile"]):
+        elif any(len(t) > 5 and (t[5] != "form" or len(t) > 7) for t in pl["teile"]):
             s.t(x0, y, "Die Strich-Punkt-Linie ist die Faltkante (Stoffbruch).", "R", 8.5, SOFT); y += 4
         # Liste
         y += 8; s.t(14, y, "Diese Teile brauchst du", "h", 13); y += 3
@@ -424,10 +573,10 @@ class Pdf:
         for z in d["liste"]:
             for x, w in zip(sp, z): s.t(x + 2, y + 5, w, "S" if x == 14 else "R", 9.5)
             y += 7; s.line([(14, y), (196, y)], LINE, .7)
-        s.t(14, y + 5, "In allen Maßen sind Nahtzugabe und Saum schon enthalten.", "R", 8.5, SOFT); y += 11
+        s.t(14, y + 5, "In den Schnittteilen ist die Nahtzugabe schon enthalten." if d.get("krumm") else "In allen Maßen sind Nahtzugabe und Saum schon enthalten.", "R", 8.5, SOFT); y += 11
         if d.get("neck"): s.neck_tabelle(y)
         else:
-            tip = d["tipp"]; ohne = None if d.get("ecke") else "<b>Ohne Drucker:</b> " + ("Die Teile sind gerade" if s.pid == "schuerze" else "Alle Teile sind Rechtecke") + ". Du kannst sie auch mit Lineal und Kreide in den Maßen oben direkt auf den Stoff zeichnen."
+            tip = d["tipp"]; ohne = None if d.get("ecke") or d.get("krumm") else "<b>Ohne Drucker:</b> " + ("Die Teile sind gerade" if s.pid == "schuerze" else "Alle Teile sind Rechtecke") + ". Du kannst sie auch mit Lineal und Kreide in den Maßen oben direkt auf den Stoff zeichnen."
             hh = Paragraph(tip + (("<br/>" + ohne) if ohne else ""), ParagraphStyle("p", fontName="R", fontSize=10, leading=14.2)).wrap(170 * MM, 999 * MM)[1] / MM
             s.rect(14, y, 182, hh + 8, fill=HexColor("#fff0c9"), r=4)
             s.p(20, y + 3.4, 170, tip + (("<br/>" + ohne) if ohne else ""), 10, 14.2); y += hh + 8
@@ -487,7 +636,7 @@ class Pdf:
         return s.seiten
 
 
-STIL = dict(groesse=dict(col=INK, lw=1.1, dash=(6, 2.5)), schnitt=dict(col=DEEP, lw=1.5), naht=dict(col=ROSE, lw=1, dash=(5, 3)), knick=dict(col=BLUE, lw=.9, dash=(7, 2, 1.5, 2)), bruch=dict(col=INK, lw=1.4, dash=(10, 3, 2, 3)))
+STIL = dict(bauch=dict(col=BLUE, lw=2.4), groesse=dict(col=INK, lw=1.1, dash=(6, 2.5)), schnitt=dict(col=DEEP, lw=1.5), naht=dict(col=ROSE, lw=1, dash=(5, 3)), knick=dict(col=BLUE, lw=.9, dash=(7, 2, 1.5, 2)), bruch=dict(col=INK, lw=1.4, dash=(10, 3, 2, 3)))
 
 
 def pfeil(s, x1, y1, x2, y2, col=INK, lw=1, spitzen=2, g=2.2):
@@ -502,14 +651,14 @@ class Bogen:
     def __init__(s, b):
         s.teile = b["teile"]; s.quer = b.get("quer", False); s.gummi = b.get("gummi")
         s.pw, s.ph = (277, 190) if s.quer else (190, 277)
-        t = s.teile[0]; xs = [p[0] for p in t["umriss"]]; ys = [p[1] for p in t["umriss"]]
+        t = s.teile[0]; xs = [p[0] for q in s.teile for p in q["umriss"]]; ys = [p[1] for q in s.teile for p in q["umriss"]]
         w, h = max(xs), max(ys)
         s.cols = 1 if w <= s.pw else math.ceil((w + 2 - OV) / (s.pw - OV)); s.rows = 1 if h <= s.ph else math.ceil((h + 2 - OV) / (s.ph - OV))
         s.setzen(w, h, t.get("y0"))
 
     def nummern(s, n):
         """Seitenzahlen vergeben; Seiten, die nichts vom Teil zeigen, was nicht schon woanders steht, fallen weg."""
-        form = Polygon([(x + s.dx, y + s.dy) for x, y in s.teile[0]["umriss"]])
+        form = unary_union([Polygon([(x + s.dx, y + s.dy) for x, y in t["umriss"]]) for t in s.teile])
         kachel = {(r, c): box(c * (s.pw - OV), r * (s.ph - OV), c * (s.pw - OV) + s.pw, r * (s.ph - OV) + s.ph) for r in range(s.rows) for c in range(s.cols)}
         for rc in list(kachel):
             rest = form
@@ -536,7 +685,7 @@ class Bogen:
         return x if best is None else best
 
     def mini(s, P, x, y, k):
-        P.line([(x + (a + s.dx) * k, y + (b + s.dy) * k) for a, b in s.teile[0]["umriss"]], DEEP, .8, close=True, fill=MINT)
+        for t in s.teile: P.line([(x + (a + s.dx) * k, y + (b + s.dy) * k) for a, b in t["umriss"]], DEEP, .8, close=True, fill=MINT)
         s.mini_gitter(P, x, y, k)
 
     def mini_gitter(s, P, x, y, k):
@@ -571,12 +720,15 @@ class Bogen:
         marken = [((k + 1) * (s.pw - OV) + OV / 2, q * (s.ph - OV) + s.ph / 2) for q in range(s.rows) for k in range(s.cols - 1) if (q, k) in s.nr and (q, k + 1) in s.nr]
         marken += [(k * (s.pw - OV) + s.pw / 2, (q + 1) * (s.ph - OV) + OV / 2) for q in range(s.rows - 1) for k in range(s.cols) if (q, k) in s.nr and (q + 1, k) in s.nr]
         if len(s.nr) < s.rows * s.cols: marken.sort(key=lambda m: (m[1], m[0]))
-        for b, (x, y) in zip(string.ascii_uppercase, marken):
+        for b, (x, y) in zip(string.ascii_uppercase[s.buchst:], marken):
             P.c.setStrokeColor(INK); P.c.setFillColor(CARD); P.c.setLineWidth(.9); P.c.circle((x + ox) * MM, P.y(y + oy), 3.6 * MM, stroke=1, fill=1)
             P.t(x + ox, y + oy + 1.5, b, "B", 11, INK, "c")
 
     # Textblock mit Name, Anzahl, Fadenlauf
     def block(s, P, ox, oy, t, cx, cy):
+        if t.get("klein"):
+            for i, z in enumerate([t["name"]] + t["zeilen"]): P.t(cx + s.dx + ox, cy + s.dy + oy + i * 4.4, z, "H" if i == 0 else "S", 12 if i == 0 else 8, INK, "c")
+            return
         zl = t["zeilen"]; w = max([tw(t["name"], "H", 17)] + [tw(z, "S", 10) for z in zl]); quer = t["faden"] == "h"
         lang = 34; h = 9 + 5 * len(zl) + (12 if quer else lang + 6)
         cx = s.frei(cx + s.dx, w / 2, s.cols, s.pw); cy = s.frei(cy + s.dy, h / 2, s.rows, s.ph)
@@ -600,13 +752,18 @@ class Bogen:
             for i, (l, _) in enumerate(t["knick"]):
                 P.line(g(l), **{**STIL["knick"], **({"lw": 2.6} if i in t.get("stark", []) else {})})
             P.line(g(t["umriss"]), **STIL["schnitt"], close=True)
+            for l in t["blau"]: P.line(g(l), BLUE, 2.4)
+            for x, y, rr in t["kreis"]: P.c.setStrokeColor(SOFT); P.c.setLineWidth(1); P.c.setDash([3, 2]); P.c.circle((x + s.dx + ox) * MM, P.y(y + s.dy + oy), rr * MM, stroke=1, fill=0); P.c.setDash()
+            for (x, y), (vx, vy), l in t.get("kerbe", []):  # bis 2 mm vor die Naht einschneiden
+                P.line(g([(x, y), (x + vx * (l - 6), y + vy * (l - 6))]), INK, 2.2)
+            for l in t.get("zart", []): P.line(g(l), SOFT, 1, (3, 2))
             for (x, y, w, h), lab in t["kasten"]:
                 P.line(g([(max(x, 0), y), (x + w, y), (x + w, y + h), (max(x, 0), y + h)]), BLUE, 1.2, close=x > 0)
                 if w > 60: s.beschriften(P, ox, oy, x + w / 2 + s.dx, y + h / 2 + s.dy, lab, "B", 9.5, BLUE)
                 elif lab == "Taillenband": s.beschriften(P, ox, oy, x - 14 + s.dx, y + h / 2 + s.dy, lab, "B", 9, BLUE)
                 elif lab == "Nackenband": s.beschriften(P, ox, oy, x - 14 + s.dx, y + h / 2 + s.dy, lab, "B", 9, BLUE)
                 else: s.beschriften(P, ox, oy, x + w / 2 + s.dx, y + h + 4 + s.dy, lab, "B", 9, BLUE)
-            for (x, y), (vx, vy) in t["marke"]: P.line(g([(x, y), (x + vx * 14, y + vy * 14)]), INK, 1.8)
+            for (x, y), (vx, vy), *l in t["marke"]: P.line(g([(x, y), (x + vx * (l or [14])[0], y + vy * (l or [14])[0])]), INK, 1.8)
             for l, lab in t["knick"]:
                 if lab:  # eine Beschriftung je Spalte, sonst mittig
                     xa, xb = min(p[0] for p in l) + s.dx, max(p[0] for p in l) + s.dx; yy = l[0][1] + s.dy
@@ -641,7 +798,7 @@ class Bogen:
                 ya, yb = max(y1, r * (s.ph - OV) + OV), min(y2, r * (s.ph - OV) + s.ph - OV)
                 if yb - ya < 60: continue
                 for f in (.12, .88): pfeil(P, x1 + 13 + ox, ya + (yb - ya) * f + oy, x1 + .6 + ox, ya + (yb - ya) * f + oy, INK, 1.2, 1, 2.8)
-                if yb - ya < tw(txt, "B", 9) + 12: continue
+                if yb - ya < tw(txt, "B", 9) + 40: continue
                 P.c.saveState(); P.c.translate((x1 + 6 + ox) * MM, P.y((ya + yb) / 2 + (45 if r == 2 else 0) + oy)); P.c.rotate(90); P.c.setFont("B", 9); P.c.setFillColor(INK); P.c.drawCentredString(0, 0, txt); P.c.restoreState()
 
 
@@ -689,6 +846,8 @@ class NeckBogen(Bogen):
 
 if __name__ == "__main__":
     schriften()
-    args = sys.argv[1:]; ziel = pathlib.Path(args[0]) if args else HERE; ids = args[1:] or list(SCHNITTE)
+    args = sys.argv[1:]
+    if args[:1] == ["--svg"]: print(app_bild(args[1])); raise SystemExit
+    ziel = pathlib.Path(args[0]) if args else HERE; ids = args[1:] or list(SCHNITTE)
     for pid in ids:
         n = Pdf(pid, SCHNITTE[pid], ziel / f"{pid}.pdf").bauen(); print(f"{pid}.pdf", n, "Seiten")
