@@ -191,7 +191,7 @@ const TEXT = {de:{
  tabs:{start:"Start",ausstattung:"Ausstattung",schnitte:"Fertige Schnitte",masse:"Meine Maße",nachmass:"Schnitt nach Maß",wissen:"Nähwissen",anleitung:"Anleitung"},
  tabsShort:{start:"Start",ausstattung:"Zubehör",schnitte:"Schnitte",masse:"Maße",nachmass:"Nach Maß",wissen:"Wissen",anleitung:"Anleitung"},
  ol:{no:"Ohne Overlock",yes:"Mit Overlock",unsure:"Overlock: unklar"},
- olHint:{yes:"Die Overlock-Varianten sind noch im Aufbau. Wo es schon eine gibt, siehst du sie. Sonst zeigen wir dir den Weg mit der normalen Nähmaschine.",unsure:"Kein Problem: Wir zeigen dir alles mit der normalen Nähmaschine. Das Video „Overlock oder Nähmaschine“ erklärt dir den Unterschied."},
+ olHint:{yes:"Du siehst die Anleitungen mit Overlock: Überall, wo Kanten versäubert werden, zeigen wir dir den Weg mit der Overlock. Nähen, Absteppen, Säume und Tunnel machst du weiter mit der Nähmaschine, denn das kann die Overlock nicht.",unsure:"Kein Problem: Wir zeigen dir alles mit der normalen Nähmaschine. Das Video „Overlock oder Nähmaschine“ erklärt dir den Unterschied."},
  hello:"Die App, die dir Nähen beibringt",
  tagline:"Die App, die dir Nähen beibringt",
  intro:"Du fängst bei null an? Perfekt. Nahtklar führt dich in vier Stufen vom ersten geraden Stich bis zu eigenen Taschen, Wohnsachen und Kleidung nach deinen Maßen. Zu jedem Schritt gibt es ein kurzes Video.",
@@ -306,7 +306,8 @@ const VIDEOS = [
  {id:"vw",stufe:1,title:"Ecken nähen und wenden",file:"ecken-naehen-und-wenden",dur:"64 s"},
  {id:"v2",stufe:2,title:"Warum braucht man eine Versäuberung?",file:"warum-versaeubern",dur:"61 s"},
  {id:"v4",stufe:2,title:"Versäubern mit Zickzackstich",file:"versaeubern-zickzackstich",dur:"61 s"},
- {id:"v5",stufe:2,title:"Der Overlockstich deiner Nähmaschine",file:"overlockstich-naehmaschine",dur:"65 s"},
+ {id:"vo",stufe:2,title:"Versäubern mit der Overlock"},
+{id:"v5",stufe:2,title:"Der Overlockstich deiner Nähmaschine",file:"overlockstich-naehmaschine",dur:"65 s"},
  {id:"v6",stufe:2,title:"Die Zackenschere",file:"die-zackenschere",dur:"65 s"},
  {id:"v7",stufe:2,title:"Kante umbuggen und absteppen",file:"kante-umbuggen-und-absteppen",dur:"62 s"},
  {id:"v8",stufe:2,title:"Französische Naht",file:"franzoesische-naht",dur:"66 s"},
@@ -332,7 +333,7 @@ const SCHNITTE = [
   steps:[
    {p:"Stoff waschen, trocknen und glatt bügeln, damit er später nicht einläuft.",v:"vs"},
    {p:"Zwei Quadrate von 42 × 42 cm zuschneiden. Darin steckt 1 cm Nahtzugabe an jeder Seite."},
-   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern.",v:["vst","v4"]},
+   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern. Dabei nur die Fransen abschneiden, damit die Maße gleich bleiben.",v:["vst","v4"]},
    {p:"Beide Teile rechts auf rechts legen (schöne Seiten innen) und rundherum feststecken."},
    {p:"Rundherum mit 1 cm Abstand nähen. Unten 20 cm offen lassen (Wendeöffnung). Am Anfang und Ende verriegeln.",v:["vst","vg"]},
    {p:"Ecken schräg abschneiden, ohne die Naht zu treffen.",v:"vw"},
@@ -344,7 +345,7 @@ const SCHNITTE = [
   steps:[
    {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vs"},
    {p:"Zwei Rechtecke von 40 × 46 cm und zwei Henkelstreifen von 8 × 65 cm zuschneiden."},
-   {p:"Alle Kanten mit Zickzackstich versäubern. Jute und Canvas fransen stark, also gründlich!",o:"Alle Kanten mit der Overlock versäubern. Jute und Canvas fransen stark.",v:["vst","v4"]},
+   {p:"Alle Kanten mit Zickzackstich versäubern. Jute und Canvas fransen stark, also gründlich!",o:"Alle Kanten mit der Overlock versäubern. Jute und Canvas fransen stark. Dabei nur die Fransen abschneiden, damit die Maße gleich bleiben.",v:["vst","v4"]},
    {p:"Beide Rechtecke rechts auf rechts legen. Seiten und Boden mit 1 cm nähen, oben offen lassen. Anfang und Ende verriegeln.",v:["vst","vg"]},
    {p:"Henkel: Streifen längs zur Mitte bügeln, dann noch einmal zusammenfalten (jetzt 2 cm breit). An beiden Längskanten knappkantig absteppen.",v:"v7"},
    {p:"Oberkante erst 1 cm, dann 3 cm auf die linke Stoffseite umbügeln (das ist die Seite, die gerade außen liegt)."},
@@ -388,7 +389,7 @@ const SCHNITTE = [
    {p:"Beide kurzen Kanten doppelt umbügeln (erst 1 cm, dann noch einmal 1 cm) und knappkantig absteppen.",v:"v7"},
    {p:"Streifen rechts auf rechts in der Mitte falten, sodass die gesäumten Kanten oben aufeinanderliegen."},
    {p:"Beide Seiten mit 1 cm nähen. Anfang und Ende verriegeln.",v:["vst","vg"]},
-   {p:"Nahtzugaben mit Zickzackstich versäubern.",o:"Die Seiten kannst du direkt mit der Overlock nähen und versäubern.",v:["vst","v4"]},
+   {p:"Nahtzugaben mit Zickzackstich versäubern.",o:"Nahtzugaben beider Lagen zusammen mit der Overlock versäubern. Dabei nur die Fransen abschneiden, nicht die Naht treffen.",v:["vst","v4"]},
    {p:"Ecken schräg abschneiden, Säckchen wenden und Ecken ausformen. Bügeln.",v:"vw"},
    {p:"Zu zwei Dritteln mit Lavendel füllen und oben mit dem Band fest zubinden."}]}
  ,{id:"geschenkbeutel",pdf:"geschenkbeutel",intro:["ve","vst","vs"],kat:"geschenke",stufe:1,name:"Geschenkbeutel mit Kordel",size:"ca. 20 × 25 cm",time:"ca. 45 Minuten",
@@ -397,7 +398,7 @@ const SCHNITTE = [
   need:["vg","v4","v7"],
   steps:[
    {p:"Ein Rechteck von 22 × 58 cm zuschneiden."},
-   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern.",v:["vst","v4"]},
+   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern. Dabei nur die Fransen abschneiden, damit die Maße gleich bleiben.",v:["vst","v4"]},
    {p:"Rechts auf rechts in der Mitte falten (22 × 29 cm). Beide Seiten von unten bis 5 cm unter die Oberkante nähen, verriegeln.",v:["vst","vg"]},
    {p:"Die Nahtzugaben im offenen Stück oben auseinanderbügeln und rundherum feststeppen."},
    {p:"Oberkante erst 1 cm, dann 3 cm auf die linke Stoffseite umbügeln (das ist die Seite, die gerade außen liegt) und knappkantig absteppen. Das ist der Tunnel.",v:"v7"},
@@ -419,7 +420,7 @@ const SCHNITTE = [
   need:["vg","vw","v4","v7"],
   steps:[
    {p:"Ein Vorderteil 42 × 42 cm und zwei Rückteile 42 × 30 cm zuschneiden."},
-   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern.",v:["vst","v4"]},
+   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern. Dabei nur die Fransen abschneiden, damit die Maße gleich bleiben.",v:["vst","v4"]},
    {p:"Bei beiden Rückteilen eine lange Kante erst 1 cm, dann 2 cm umbügeln und knappkantig absteppen.",v:"v7"},
    {p:"Vorderteil mit der schönen Seite nach oben hinlegen. Beide Rückteile rechts auf rechts darauflegen, die gesäumten Kanten überlappen sich in der Mitte. Feststecken."},
    {p:"Rundherum mit 1 cm nähen. Wo die Rückteile überlappen, mehrmals hin und her nähen, damit es beim Beziehen nicht aufreißt.",v:["vst","vg"]},
@@ -443,10 +444,10 @@ const SCHNITTE = [
   steps:[
    {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vs"},
    {p:"Zwei Rechtecke von 48 × 50 cm und zwei Henkelstreifen von 8 × 70 cm zuschneiden."},
-   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern.",v:["vst","v4"]},
+   {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern. Dabei nur die Fransen abschneiden, damit die Maße gleich bleiben.",v:["vst","v4"]},
    {p:"Rechtecke rechts auf rechts legen. Seiten und Boden mit 1 cm nähen, oben offen lassen.",v:["vst","vg"]},
    {p:"Boden abnähen: Eine untere Ecke so auseinanderziehen, dass ein Dreieck entsteht und Seitennaht und Bodennaht genau aufeinanderliegen. 5 cm von der Spitze eine Linie quer anzeichnen (sie ist 10 cm lang) und darauf nähen. Bei der zweiten Ecke genauso.",v:"vb"},
-   {p:"Die Dreiecke 1 cm neben der Naht abschneiden und die Kante versäubern.",v:"v4"},
+   {p:"Die Dreiecke 1 cm neben der Naht abschneiden und die Kante mit Zickzackstich versäubern.",o:"Die Dreiecke 1 cm neben der Naht mit der Overlock abschneiden. So ist die Kante gleich versäubert.",v:"v4"},
    {p:"Henkel: Streifen längs zur Mitte bügeln, noch einmal falten und an beiden Längskanten knappkantig absteppen.",v:"v7"},
    {p:"Oberkante erst 1 cm, dann 3 cm auf die linke Stoffseite umbügeln (das ist die Seite, die gerade außen liegt). Henkelenden je 10 cm von den Seitennähten unter den Umschlag stecken."},
    {p:"Umschlag rundherum absteppen, Henkel nach oben klappen und an der Oberkante noch einmal festnähen. Wenden und bügeln.",v:"v7"}]}
@@ -560,6 +561,8 @@ function shape(id){
 const stufeTag = n => `<span class="stufe st${n}">${esc(t.stufe)} ${n} · ${esc(t.stufen[n-1].name)}</span>`;
 const vidMeta = v => v.file ? `Video · ${v.dur}` : t.videoSoon;
 const vidCard = id => {const v=vid(id); return `<button type="button" class="vcard" data-vid="${id}" aria-label="${esc(t.watch)}: ${esc(v.title)}"><img src="videos/${v.file}.jpg" alt="" loading="lazy"><span><strong>${esc(v.title)}</strong><small>${esc(vidMeta(v))}</small></span></button>`};
+const OLV = {v4:"vo"};
+const olVids = v => (Array.isArray(v)?v:[v]).filter(x=>x!=="vst").map(x=>OLV[x]||x);
 const vidBtns = v => (Array.isArray(v)?v:[v]).map(x=>vidBtn(x,"▶")).join("");
 const vidBtn = (id,label) => `<button class="info${vid(id).file?" ready":""}" type="button" data-vid="${id}" aria-label="${esc(t.watch)}: ${esc(vid(id).title)}">${label||"i"}</button>`;
 
@@ -597,7 +600,7 @@ function vSchnitte(){
    <h3>${esc(s.name)}</h3><div class="meta">${esc(t.kats[s.kat])} · ${esc(s.size)} · ${esc(t.time)} ${esc(s.time)}</div>
    <h4>${esc(t.cut)}</h4><ul>${s.cut.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
    <h4>${esc(t.need)}</h4>
-   <ul class="need">${s.need.map(v=>`<li>${vidBtn(v,"▶")}<span>${esc(vid(v).title)}</span></li>`).join("")}</ul>
+   <ul class="need">${s.need.map(v=>state.ol==="yes"?(OLV[v]||v):v).map(v=>`<li>${vidBtn(v,"▶")}<span>${esc(vid(v).title)}</span></li>`).join("")}</ul>
    <details><summary>${esc(t.material)}</summary><ul>${s.material.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></details>
    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-guide="${s.id}">${esc(t.openGuide)}</button>${s.pdf?`<a class="btn ghost" href="schnitte/${s.pdf}.pdf" target="_blank" rel="noopener">${esc(t.pdfOpen)}</a>`:`<button class="btn ghost" type="button" disabled>${esc(t.pdf)}</button>`}</div>
   </article>`).join("")}</div>
@@ -654,7 +657,7 @@ function vAnleitung(){
   <ol class="steps">${s.steps.map((st,i)=>`<li class="${done[i]?"done":""}">
    <input type="checkbox" id="st-${s.id}-${i}" data-step="${i}" ${done[i]?"checked":""} aria-label="Schritt ${i+1}">
    <p style="margin:0"><strong>${i+1}.</strong> ${esc(ol&&st.o?st.o:st.p)}</p>
-   ${st.v?`<span class="vb">${vidBtns(st.v)}</span>`:"<span></span>"}</li>`).join("")}</ol>
+   ${st.v?`<span class="vb">${vidBtns(ol&&st.o?olVids(st.v):st.v)}</span>`:"<span></span>"}</li>`).join("")}</ol>
   <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" id="resetSteps">${esc(t.reset)}</button></div>`;
 }
 function vAus(){
