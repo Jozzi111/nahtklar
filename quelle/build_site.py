@@ -38,3 +38,21 @@ self.addEventListener("fetch",e=>{{if(e.request.method!=="GET")return;
 """
 (site/'sw.js').write_text(sw)
 print('ok', ver, len(files), 'Dateien')
+
+# ===== Kurze Adressen für das Schulpaket: nahtklar.de/klasse/N -> Video (Ziele in quelle/klasse.json) =====
+import html as _h, re as _re, shutil as _sh
+_src = (root/'index.html').read_text()
+_titles = {f:t for t,f in _re.findall(r'title:"([^"]*)",file:"([^"]*)"', _src)}
+_klasse = json.loads((root/'klasse.json').read_text())
+_kd = site/'klasse'
+if _kd.exists(): _sh.rmtree(_kd)
+_kd.mkdir()
+_css = "body{font-family:Nunito,system-ui,sans-serif;background:#fffdf8;color:#2b3a34;max-width:560px;margin:0 auto;padding:28px 20px;line-height:1.5}h1{font-size:1.5rem;color:#1f6b57}a{color:#1f6b57}ol{padding-left:0;list-style:none}li{margin:10px 0}li a{display:block;padding:14px 16px;border:2px solid #cdeee0;border-radius:14px;background:#fff;text-decoration:none;font-weight:700}li span{display:inline-block;min-width:2.2em;color:#ff8fab}"
+for n, f in _klasse.items():
+    assert f in _titles, f
+    url = f"/#video/{f}"
+    d = _kd/n; d.mkdir()
+    (d/'index.html').write_text(f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Station {n}: {_h.escape(_titles[f])}</title><meta http-equiv="refresh" content="0;url={url}"><script>location.replace("{url}")</script><style>{_css}</style></head><body><p>Weiter zum Video <a href="{url}">{_h.escape(_titles[f])}</a> …</p></body></html>')
+_items = "".join(f'<li><a href="/#video/{f}"><span>{n}</span>{_h.escape(_titles[f])}</a></li>' for n, f in sorted(_klasse.items(), key=lambda x:int(x[0])))
+(_kd/'index.html').write_text(f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Nähmaschinenführerschein: Videos</title><style>{_css}</style></head><body><h1>Nähmaschinenführerschein: Videos</h1><p>Tippe auf die Nummer deiner Station.</p><ol>{_items}</ol></body></html>')
+print('klasse', len(_klasse), 'Stationen')
