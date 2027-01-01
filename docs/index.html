@@ -304,6 +304,14 @@ const VIDEOS = [
  {id:"vm",stufe:1,title:"Richtig Maß nehmen",file:"richtig-mass-nehmen",dur:"67 s"},
  {id:"vg",stufe:1,title:"Gerade nähen und verriegeln",file:"gerade-naehen-und-verriegeln",dur:"68 s"},
  {id:"vw",stufe:1,title:"Ecken nähen und wenden",file:"ecken-naehen-und-wenden",dur:"64 s"},
+ {id:"vmw",stufe:1,title:"Was macht was an der Nähmaschine?",file:"was-macht-was-an-der-naehmaschine",dur:"68 s"},
+ {id:"vwa",stufe:1,title:"Stoff vorher waschen",file:"stoff-vorher-waschen",dur:"60 s"},
+ {id:"vgarn",stufe:1,title:"Welches Garn wofür?",file:"welches-garn-wofuer",dur:"67 s"},
+ {id:"vna",stufe:1,title:"Welche Nadel für welchen Stoff?",file:"welche-nadel-fuer-welchen-stoff",dur:"66 s"},
+ {id:"vsl",stufe:1,title:"Welche Stichlänge wofür?",file:"welche-stichlaenge-wofuer",dur:"61 s"},
+ {id:"vfu",stufe:1,title:"Welcher Nähfuß wofür?",file:"welcher-naehfuss-wofuer",dur:"61 s"},
+ {id:"vsp",stufe:1,title:"5 Stichprobleme und ihre Lösung",file:"5-stichprobleme",dur:"64 s"},
+ {id:"vhs",stufe:1,title:"Die wichtigsten Handstiche",file:"die-wichtigsten-handstiche",dur:"59 s"},
  {id:"v2",stufe:2,title:"Warum braucht man eine Versäuberung?",file:"warum-versaeubern",dur:"61 s"},
  {id:"v4",stufe:2,title:"Versäubern mit Zickzackstich",file:"versaeubern-zickzackstich",dur:"61 s"},
  {id:"vo",stufe:2,title:"Versäubern mit der Overlock",file:"versaeubern-mit-overlock",dur:"68 s"},
@@ -319,7 +327,8 @@ const VIDEOS = [
  {id:"vp",stufe:1,title:"Schnitt ausdrucken und zusammenkleben",file:"schnitt-ausdrucken-und-zusammenkleben",dur:"65 s"},
  {id:"vk",stufe:3,title:"Kurven nähen und einknipsen",file:"kurven-naehen-und-einknipsen",dur:"70 s"},
  {id:"vh",stufe:3,title:"Öffnung von Hand schließen (Leiterstich)",file:"oeffnung-von-hand-schliessen",dur:"71 s"},
- {id:"vr",stufe:4,title:"Reißverschluss einnähen",file:"reissverschluss-einnaehen",dur:"70 s"}
+ {id:"vr",stufe:4,title:"Reißverschluss einnähen",file:"reissverschluss-einnaehen",dur:"70 s"},
+ {id:"vdj",stufe:4,title:"Welcher Stich für dehnbare Stoffe?",file:"welcher-stich-fuer-dehnbare-stoffe",dur:"67 s"}
 ];
 const vid = id => VIDEOS.find(v=>v.id===id);
 /* Schnittteile (mm, aus gen.py erzeugt) */
@@ -331,7 +340,7 @@ const SCHNITTE = [
   material:["50 cm Baumwollstoff (Webware)","passendes Nähgarn","Kisseninlett 40 × 40 cm","Stecknadeln, Schere, Maßband"],
   need:["vg","vw","v4"],
   steps:[
-   {p:"Stoff waschen, trocknen und glatt bügeln, damit er später nicht einläuft.",v:"vs"},
+   {p:"Stoff waschen, trocknen und glatt bügeln, damit er später nicht einläuft.",v:"vwa"},
    {p:"Zwei Quadrate von 42 × 42 cm zuschneiden. Darin steckt 1 cm Nahtzugabe an jeder Seite."},
    {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern. Dabei nur die Fransen abschneiden, damit die Maße gleich bleiben.",v:["vst","v4"]},
    {p:"Beide Teile rechts auf rechts legen (schöne Seiten innen) und rundherum feststecken."},
@@ -343,7 +352,7 @@ const SCHNITTE = [
   material:["60 cm fester Stoff (Canvas, Baumwolle oder Jute)","passendes Nähgarn","Stecknadeln oder Stoffklammern"],
   need:["vg","v4","v7"],
   steps:[
-   {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vs"},
+   {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vwa"},
    {p:"Zwei Rechtecke von 40 × 46 cm und zwei Henkelstreifen von 8 × 65 cm zuschneiden."},
    {p:"Alle Kanten mit Zickzackstich versäubern. Jute und Canvas fransen stark, also gründlich!",o:"Alle Kanten mit der Overlock versäubern. Jute und Canvas fransen stark. Dabei nur die Fransen abschneiden, damit die Maße gleich bleiben.",v:["vst","v4"]},
    {p:"Beide Rechtecke rechts auf rechts legen. Seiten und Boden mit 1 cm nähen, oben offen lassen. Anfang und Ende verriegeln.",v:["vst","vg"]},
@@ -370,7 +379,7 @@ const SCHNITTE = [
   material:["1 m fester Baumwollstoff oder Leinen","passendes Nähgarn","Stecknadeln, Lineal, Kreide"],
   need:["vg","v4","v7"],
   steps:[
-   {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vs"},
+   {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vwa"},
    {p:"Schürze: Rechteck 72 × 88 cm. Oben in der Mitte 30 cm stehen lassen und an beiden Seiten ein Stück von 21 cm Breite und 30 cm Höhe schräg abschneiden. Dazu eine Tasche 27 × 22 cm, ein Nackenband 65 × 6 cm und zwei Taillenbänder 80 × 6 cm zuschneiden."},
    {p:"Bänder: längs zur Mitte bügeln, noch einmal falten und knappkantig absteppen. Ein Ende jeweils nach innen einschlagen und mitnähen.",v:"v7"},
    {p:"Alle Kanten der Schürze doppelt umbügeln (erst 1 cm, dann noch einmal 1 cm), zuerst die Schrägen, dann Seiten, oben und unten. Knappkantig absteppen.",o:"Alle Kanten der Schürze mit der Overlock versäubern, dann 1 cm umbügeln und knappkantig absteppen.",v:"v7"},
@@ -408,7 +417,7 @@ const SCHNITTE = [
   material:["1,5 m Baumwolle oder Leinen","passendes Nähgarn","Stecknadeln oder Stoffklammern"],
   need:["vg","vw","v7"],
   steps:[
-   {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vs"},
+   {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vwa"},
    {p:"Ein Rechteck von 46 × 146 cm zuschneiden. Am besten längs zum Stoff, dann reicht eine Stoffbahn."},
    {p:"Alle vier Kanten 1,5 cm nach links umbügeln, dann noch einmal 1,5 cm. So liegt die Schnittkante innen und franst nicht."},
    {p:"An den Ecken überschüssigen Stoff etwas zurückschneiden, damit sie nicht zu dick werden, und gut feststecken."},
@@ -442,7 +451,7 @@ const SCHNITTE = [
   material:["70 cm fester Stoff (Canvas oder Baumwolle)","passendes Nähgarn","Lineal und Kreide"],
   need:["vg","v4","v7","vb"],
   steps:[
-   {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vs"},
+   {p:"Stoff waschen, trocknen und glatt bügeln.",v:"vwa"},
    {p:"Zwei Rechtecke von 48 × 50 cm und zwei Henkelstreifen von 8 × 70 cm zuschneiden."},
    {p:"Alle Kanten mit Zickzackstich versäubern.",o:"Alle Kanten mit der Overlock versäubern. Dabei nur die Fransen abschneiden, damit die Maße gleich bleiben.",v:["vst","v4"]},
    {p:"Rechtecke rechts auf rechts legen. Seiten und Boden mit 1 cm nähen, oben offen lassen.",v:["vst","vg"]},
@@ -676,7 +685,7 @@ const VIEWS = {start:vStart,ausstattung:vAus,schnitte:vSchnitte,masse:vMasse,nac
 
 /* ===== Navigation über #reiter ===== */
 function render(){
- const cur = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "start";
+ const cur = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (linkVid() ? "wissen" : "start");
  $("nav").innerHTML = TABS.map(k=>`<a href="#${k}" ${k===cur?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span class="lg">${esc(innerWidth<=760?t.tabsShort[k]:t.tabs[k])}</span></a>`).join("");
  const legal = ["impressum","datenschutz"].includes(location.hash.slice(1)) ? location.hash.slice(1) : null;
  TABS.forEach(k=>{const el=$("v-"+k); el.hidden = legal || k!==cur; if(!legal && k===cur) el.innerHTML = VIEWS[k]();});
@@ -684,7 +693,7 @@ function render(){
  $("tagline").textContent = t.tagline;
  $("olChip").textContent = t.ol[state.ol||"no"];
 }
-addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{render();scrollTo(0,0);const lv=linkVid();if(lv)openVid(lv.id);});
 let lastW = innerWidth; addEventListener("resize",()=>{if((lastW<=760)!==(innerWidth<=760)){lastW=innerWidth;render()}});
 
 /* ===== Klicks ===== */
@@ -692,10 +701,7 @@ document.addEventListener("click",e=>{
  const b = e.target.closest("[data-kat],[data-vid],[data-guide],[data-cur],[data-ol],#olChip,#vidClose,#resetSteps");
  if(!b) return;
  if(b.dataset.kat){state.kat=b.dataset.kat;render();}
- else if(b.dataset.vid){const v=vid(b.dataset.vid);$("vidTitle").textContent=v.title;$("vidMeta").textContent=vidMeta(v);const sc=$("vidScreen");sc.textContent="";
-  if(v.file){const el=document.createElement("video");el.controls=true;el.playsInline=true;el.preload="metadata";el.poster=`videos/${v.file}.jpg`;el.src=`videos/${v.file}.mp4`;sc.appendChild(el);sc.classList.add("has");el.play().catch(()=>{});}
-  else {sc.classList.remove("has");sc.textContent=t.videoPlaceholder;}
-  $("vidDlg").hidden=false;$("vidClose").focus();}
+ else if(b.dataset.vid){openVid(b.dataset.vid);}
  else if(b.dataset.guide){state.cur=b.dataset.guide;store.set("cur",state.cur);location.hash="anleitung";}
  else if(b.dataset.cur){state.cur=b.dataset.cur;store.set("cur",state.cur);render();}
  else if(b.dataset.ol){state.ol=b.dataset.ol;store.set("ol",state.ol);$("olDlg").hidden=true;render();}
@@ -703,7 +709,13 @@ document.addEventListener("click",e=>{
  else if(b.id==="vidClose"){closeVid();}
  else if(b.id==="resetSteps"){state.done[state.cur]=[];store.set("done",state.done);render();}
 });
-function closeVid(){$("vidDlg").hidden=true;$("vidScreen").textContent="";}
+function openVid(id){const v=vid(id);if(!v)return;$("vidTitle").textContent=v.title;$("vidMeta").textContent=vidMeta(v);const sc=$("vidScreen");sc.textContent="";
+  if(v.file){const el=document.createElement("video");el.controls=true;el.playsInline=true;el.preload="metadata";el.poster=`videos/${v.file}.jpg`;el.src=`videos/${v.file}.mp4`;sc.appendChild(el);sc.classList.add("has");el.play().catch(()=>{});}
+  else {sc.classList.remove("has");sc.textContent=t.videoPlaceholder;}
+  $("vidDlg").hidden=false;$("vidClose").focus();}
+/* Feste Adresse pro Video: nahtklar.de/#video/<dateiname> (z. B. für QR-Codes) */
+const linkVid = () => {const m=location.hash.match(/^#video\/([a-z0-9-]+)/);return m?VIDEOS.find(v=>v.file===m[1]||v.id===m[1]):null;};
+function closeVid(){$("vidDlg").hidden=true;$("vidScreen").textContent="";if(linkVid()){history.replaceState(null,"","#wissen");render();}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeVid();if(state.ol)$("olDlg").hidden=true;}});
 document.addEventListener("change",e=>{
  const s=e.target.dataset.step; if(s===undefined) return;
@@ -716,7 +728,7 @@ document.addEventListener("input",e=>{
 });
 
 render();
-if(!state.ol) $("olDlg").hidden=false;
+if(linkVid()) openVid(linkVid().id); else if(!state.ol) $("olDlg").hidden=false;
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script>
